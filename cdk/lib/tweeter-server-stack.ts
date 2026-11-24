@@ -11,6 +11,7 @@ import {
 } from "aws-cdk-lib/aws-apigatewayv2-authorizers";
 import { Duration } from "aws-cdk-lib/core";
 import { HttpNoneAuthorizer } from "aws-cdk-lib/aws-apigatewayv2";
+import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 
 interface Props extends cdk.StackProps {
   projectRoot?: string;
@@ -19,6 +20,20 @@ interface Props extends cdk.StackProps {
 export class TweeterServerStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: Props) {
     super(scope, id, props);
+
+    const table = new dynamodb.Table(this, "TweeterTable", {
+      partitionKey: {
+        name: "pk",
+        type: dynamodb.AttributeType.STRING
+      },
+      sortKey: {
+        name: "sk",
+        type: dynamodb.AttributeType.STRING
+      },
+      billingMode: dynamodb.BillingMode.PROVISIONED,
+      writeCapacity: 25,
+      readCapacity: 25
+    });
 
     const projectRoot = props?.projectRoot;
 
@@ -30,6 +45,8 @@ export class TweeterServerStack extends cdk.Stack {
       architecture: Architecture.ARM_64
     });
 
+    table.grantReadData(getProfileLambda);
+
     const getFolloweesLambda = new NodejsFunction(this, "FolloweesLambda", {
       runtime: Runtime.NODEJS_LATEST,
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/follows/listFollowees.ts"),
@@ -38,6 +55,8 @@ export class TweeterServerStack extends cdk.Stack {
       architecture: Architecture.ARM_64
     });
 
+    table.grantReadData(getFolloweesLambda);
+
     const getFollowersLambda = new NodejsFunction(this, "FollowersLambda", {
       runtime: Runtime.NODEJS_LATEST,
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/follows/listFollowers.ts"),
@@ -45,6 +64,8 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64
     });
+
+    table.grantReadData(getFollowersLambda);
 
     const getIsFollowingLambda = new NodejsFunction(this, "IsFollowingLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -57,6 +78,8 @@ export class TweeterServerStack extends cdk.Stack {
       architecture: Architecture.ARM_64
     });
 
+    table.grantReadData(getIsFollowingLambda);
+
     const followLambda = new NodejsFunction(this, "FollowLambda", {
       runtime: Runtime.NODEJS_LATEST,
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/follows/follow.ts"),
@@ -64,6 +87,8 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64
     });
+
+    table.grantWriteData(followLambda);
 
     const unfollowLambda = new NodejsFunction(this, "UnfollowLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -73,6 +98,8 @@ export class TweeterServerStack extends cdk.Stack {
       architecture: Architecture.ARM_64
     });
 
+    table.grantWriteData(unfollowLambda);
+
     const getFeedLambda = new NodejsFunction(this, "FeedLambda", {
       runtime: Runtime.NODEJS_LATEST,
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/statuses/listFeed.ts"),
@@ -80,6 +107,8 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64
     });
+
+    table.grantReadData(getFeedLambda);
 
     const getStoryLambda = new NodejsFunction(this, "StoryLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -89,6 +118,8 @@ export class TweeterServerStack extends cdk.Stack {
       architecture: Architecture.ARM_64
     });
 
+    table.grantReadData(getStoryLambda);
+
     const createStatusLambda = new NodejsFunction(this, "StatusLambda", {
       runtime: Runtime.NODEJS_LATEST,
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/statuses/createStatus.ts"),
@@ -96,6 +127,8 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64
     });
+
+    table.grantWriteData(createStatusLambda);
 
     const loginLambda = new NodejsFunction(this, "LoginLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -105,6 +138,8 @@ export class TweeterServerStack extends cdk.Stack {
       architecture: Architecture.ARM_64
     });
 
+    table.grantReadWriteData(loginLambda);
+
     const logoutLambda = new NodejsFunction(this, "LogoutLambda", {
       runtime: Runtime.NODEJS_LATEST,
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/auth/logout.ts"),
@@ -112,6 +147,8 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64
     });
+
+    table.grantReadWriteData(logoutLambda);
 
     const registerLambda = new NodejsFunction(this, "RegisterLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -121,6 +158,8 @@ export class TweeterServerStack extends cdk.Stack {
       architecture: Architecture.ARM_64
     });
 
+    table.grantReadWriteData(registerLambda);
+
     const authorizerLambda = new NodejsFunction(this, "AuthorizerLambda", {
       runtime: Runtime.NODEJS_LATEST,
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/auth/authorizer.ts"),
@@ -128,6 +167,8 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64
     });
+
+    table.grantReadData(authorizerLambda);
 
     const authorizer = new HttpLambdaAuthorizer("ApiAuthorizer", authorizerLambda, {
       responseTypes: [HttpLambdaResponseType.SIMPLE],
