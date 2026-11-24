@@ -42,7 +42,10 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/users/getProfile.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
     });
 
     table.grantReadData(getProfileLambda);
@@ -52,7 +55,10 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/follows/listFollowees.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
     });
 
     table.grantReadData(getFolloweesLambda);
@@ -62,7 +68,10 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/follows/listFollowers.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
     });
 
     table.grantReadData(getFollowersLambda);
@@ -75,7 +84,10 @@ export class TweeterServerStack extends cdk.Stack {
       ),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
     });
 
     table.grantReadData(getIsFollowingLambda);
@@ -85,7 +97,10 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/follows/follow.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
     });
 
     table.grantWriteData(followLambda);
@@ -95,7 +110,10 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/follows/unfollow.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
     });
 
     table.grantWriteData(unfollowLambda);
@@ -105,7 +123,10 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/statuses/listFeed.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
     });
 
     table.grantReadData(getFeedLambda);
@@ -115,7 +136,10 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/statuses/listStatuses.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
     });
 
     table.grantReadData(getStoryLambda);
@@ -125,7 +149,10 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/statuses/createStatus.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
     });
 
     table.grantWriteData(createStatusLambda);
@@ -135,7 +162,10 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/auth/login.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
     });
 
     table.grantReadWriteData(loginLambda);
@@ -145,7 +175,10 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/auth/logout.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
     });
 
     table.grantReadWriteData(logoutLambda);
@@ -155,7 +188,10 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/auth/register.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
     });
 
     table.grantReadWriteData(registerLambda);
@@ -165,7 +201,10 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/auth/authorizer.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
     });
 
     table.grantReadData(authorizerLambda);
