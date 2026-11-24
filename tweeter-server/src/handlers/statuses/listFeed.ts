@@ -4,7 +4,7 @@ import {
   statusListResponseSchema,
   type StatusListResponse
 } from "tweeter-shared";
-import StatusService from "../../services/status";
+import StatusService from "../../services/StatusService";
 import { APIGatewayProxyEventV2 } from "aws-lambda";
 import type { APIGatewayProxyHandlerV2, APIGatewayProxyResultV2 } from "aws-lambda";
 import { paginationSchema } from "tweeter-shared/dist/model/api/common";

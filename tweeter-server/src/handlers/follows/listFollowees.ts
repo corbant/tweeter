@@ -4,7 +4,7 @@ import {
   followListResponseSchema,
   type FollowListResponse
 } from "tweeter-shared";
-import FollowService from "../../services/follow";
+import FollowService from "../../services/FollowService";
 import { APIGatewayProxyEventV2 } from "aws-lambda";
 import type { APIGatewayProxyHandlerV2, APIGatewayProxyResultV2 } from "aws-lambda";
 import { paginationSchema } from "tweeter-shared/dist/model/api/common";

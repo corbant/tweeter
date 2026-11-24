@@ -7,7 +7,7 @@ import type {
   APIGatewayProxyHandlerV2WithLambdaAuthorizer,
   APIGatewayProxyResultV2
 } from "aws-lambda";
-import FollowService from "../../services/follow";
+import FollowService from "../../services/FollowService";
 
 interface AuthorizerContext {
   alias: string;

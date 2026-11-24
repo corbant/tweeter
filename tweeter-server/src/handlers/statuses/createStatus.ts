@@ -1,5 +1,5 @@
 import { createStatusRequestSchema } from "tweeter-shared";
-import StatusService from "../../services/status";
+import StatusService from "../../services/StatusService";
 import type {
   APIGatewayProxyHandlerV2WithLambdaAuthorizer,
   APIGatewayProxyResultV2

@@ -6,7 +6,7 @@ import {
 } from "tweeter-shared";
 import { APIGatewayProxyEventV2 } from "aws-lambda";
 import type { APIGatewayProxyHandlerV2, APIGatewayProxyResultV2 } from "aws-lambda";
-import UserService from "../../services/user";
+import UserService from "../../services/UserService";
 
 export const handler: APIGatewayProxyHandlerV2<AuthResponse | ErrorResponse> = async (
   event: APIGatewayProxyEventV2
