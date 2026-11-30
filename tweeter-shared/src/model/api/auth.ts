@@ -15,10 +15,7 @@ export const loginRequestSchema = z.object({
   password: z.string()
 });
 
-export const authTokenSchema = z.object({
-  token: z.string(),
-  timestamp: z.number().check(z.int(), z.nonnegative())
-});
+export const authTokenSchema = z.string();
 
 export const authResponseSchema = z.object({
   authToken: authTokenSchema,

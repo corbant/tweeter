@@ -1,0 +1,14 @@
+import { z } from "@zod/mini";
+import { aliasSchema } from "tweeter-shared/dist/model/api/common";
+export const statusEntitySchema = z.object({
+  PK: z.templateLiteral(["USER#", aliasSchema]),
+  SK: z.templateLiteral(["STATUS#", z.iso.datetime()]),
+  content: z.string()
+});
+
+export const feedEntitySchema = z.object({
+  PK: z.string().check(z.startsWith("USER#")),
+  SK: z.templateLiteral(["FEED#", z.iso.datetime(), "#", z.string().check(z.minLength(1))])
+});
+
+export type StatusEntity = z.infer<typeof statusEntitySchema>;
