@@ -31,3 +31,30 @@ export const KeyPrefixes = {
   follower: "FOLLOWER#",
   feed: "FEED#"
 } as const;
+
+export const KeyParsers = {
+  feed: (sk: string) => {
+    const match = /^FEED#(\d+)#([^#]+)$/.exec(sk);
+
+    if (!match) {
+      throw new Error("Invalid feed sort key");
+    }
+
+    return {
+      timestamp: Number(match[1]),
+      author: match[2]
+    };
+  },
+
+  status: (sk: string) => {
+    const match = /^STATUS#(\d+)$/.exec(sk);
+
+    if (!match) {
+      throw new Error("Invalid status sort key");
+    }
+
+    return {
+      timestamp: Number(match[1])
+    };
+  }
+} as const;

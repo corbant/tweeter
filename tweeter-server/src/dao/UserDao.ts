@@ -50,7 +50,7 @@ export class UserDAO {
   }
 
   public async getUser(alias: string): Promise<User | null> {
-    const response = await dynamo.send(
+    const result = await dynamo.send(
       new GetCommand({
         TableName: this.tableArn,
         Key: {
@@ -59,11 +59,11 @@ export class UserDAO {
       })
     );
 
-    if (!response.Item) {
+    if (!result.Item) {
       return null;
     }
 
-    const entity = userEntitySchema.parse(response.Item);
+    const entity = userEntitySchema.parse(result.Item);
 
     return {
       alias,
@@ -76,7 +76,7 @@ export class UserDAO {
   }
 
   public async getUserCredentials(alias: string): Promise<UserCredentials | null> {
-    const response = await dynamo.send(
+    const result = await dynamo.send(
       new GetCommand({
         TableName: this.tableArn,
         Key: {
@@ -85,11 +85,11 @@ export class UserDAO {
       })
     );
 
-    if (response.Item) {
+    if (result.Item) {
       return null;
     }
 
-    const entity = userEntitySchema.parse(response.Item);
+    const entity = userEntitySchema.parse(result.Item);
 
     return {
       alias,

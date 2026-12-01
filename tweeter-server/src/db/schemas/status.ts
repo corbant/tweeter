@@ -13,7 +13,8 @@ export const feedEntitySchema = z.object({
     z.int().check(z.nonnegative()),
     "#",
     z.string().check(z.minLength(1))
-  ])
+  ]),
+  content: z.string()
 });
 
 export type StatusEntity = z.infer<typeof statusEntitySchema>;
