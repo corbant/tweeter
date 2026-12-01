@@ -2,7 +2,9 @@ export interface User {
   alias: string;
   firstName: string;
   lastName: string;
-  imageKey?: string;
+  imageKey: string;
+  followerCount: number;
+  followeeCount: number;
 }
 
 export interface UserCredentials {

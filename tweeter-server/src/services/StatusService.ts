@@ -1,4 +1,4 @@
-import { AuthToken, FakeData, Status } from "tweeter-shared";
+import { FakeData, Status } from "tweeter-shared";
 import { StatusData } from "tweeter-shared/dist/model/api/statuses";
 
 class StatusService {

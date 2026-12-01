@@ -1,7 +1,8 @@
 import { FakeData, AuthTokenData, UserProfileData } from "tweeter-shared";
 import bcrypt from "bcryptjs";
-import { createToken } from "../auth/jwt";
+import { createToken } from "../utils/jwt";
 import { UserDAO } from "../dao/UserDAO";
+import { getImageUrl } from "../utils/image";
 
 class UserService {
   private dao: UserDAO;
@@ -16,12 +17,23 @@ class UserService {
     lastName: string,
     alias: string,
     password: string,
-    imageKey: string | undefined
+    imageKey: string
   ): Promise<[UserProfileData, AuthTokenData]> {
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = this.dao.createUser(firstName, lastName, alias, passwordHash, imageKey);
+    const user = await this.dao.createUser({ firstName, lastName, alias, passwordHash, imageKey });
     const authToken = await createToken(user.alias);
-    return [user, authToken];
+    const imageUrl = getImageUrl(user.imageKey);
+    return [
+      {
+        alias: user.alias,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        imageUrl,
+        followerCount: user.followerCount,
+        followeeCount: user.followeeCount
+      },
+      authToken
+    ];
   }
   public async logout(): Promise<void> {
     await new Promise((res) => setTimeout(res, 1000));

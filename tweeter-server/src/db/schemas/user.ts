@@ -7,7 +7,9 @@ export const userEntitySchema = z.object({
   firstName: z.string(),
   lastName: z.string(),
   passwordHash: z.string(),
-  imageKey: z.string()
+  imageKey: z.string(),
+  followerCount: z.uint32(),
+  followeeCount: z.uint32()
 });
 
 const userEntityToDTOSchema = z.pipe(

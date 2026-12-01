@@ -18,15 +18,19 @@ export class UserDAO {
     lastName: string;
     alias: string;
     passwordHash: string;
-    imageKey?: string;
+    imageKey: string;
   }): Promise<User> {
     const { alias, firstName, lastName, passwordHash, imageKey } = user;
+    const followerCount = 0,
+      followeeCount = 0;
     const entity = userEntitySchema.parse({
       ...Keys.user(alias),
       firstName: firstName,
       lastName: lastName,
       passwordHash,
-      imageKey
+      imageKey,
+      followerCount,
+      followeeCount
     });
 
     await dynamo.send(
@@ -41,7 +45,9 @@ export class UserDAO {
       alias,
       firstName,
       lastName,
-      imageKey
+      imageKey,
+      followerCount,
+      followeeCount
     };
   }
 
@@ -65,7 +71,9 @@ export class UserDAO {
       alias,
       firstName: entity.firstName,
       lastName: entity.lastName,
-      imageKey: entity.imageKey
+      imageKey: entity.imageKey,
+      followerCount: entity.followerCount,
+      followeeCount: entity.followeeCount
     };
   }
 
