@@ -5,12 +5,13 @@ import { User } from "../models/user";
 import { Keys, PartitionKeyPrefix } from "../db/keys";
 import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
 import { ConflictError } from "../errors/ConflictError";
+import { getTableArn } from "../utils/tableArn";
 
 export class UserDAO {
   private readonly tableArn: string;
 
-  constructor(tableArn: string) {
-    this.tableArn = tableArn;
+  constructor() {
+    this.tableArn = getTableArn();
   }
 
   public async createUser(user: {

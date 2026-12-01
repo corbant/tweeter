@@ -9,6 +9,9 @@ import { APIGatewayProxyEventV2 } from "aws-lambda";
 import type { APIGatewayProxyHandlerV2, APIGatewayProxyResultV2 } from "aws-lambda";
 import { paginationSchema } from "tweeter-shared/dist/model/api/common";
 import { DEFAULT_LIST_LIMIT } from "../common";
+import { handleError } from "../../utils/handleError";
+import { FollowDAO } from "../../dao/FollowDAO";
+import { UserDAO } from "../../dao/UserDAO";
 
 export const handler: APIGatewayProxyHandlerV2<FollowListResponse | ErrorResponse> = async (
   event: APIGatewayProxyEventV2
@@ -43,25 +46,29 @@ export const handler: APIGatewayProxyHandlerV2<FollowListResponse | ErrorRespons
   const { alias } = pathResult.data;
   const { limit, cursor } = queryResult.data;
 
-  const followService = new FollowService();
-  const [items, nextCursor] = await followService.loadMoreFollowers(
-    alias,
-    limit ?? DEFAULT_LIST_LIMIT,
-    cursor ?? null
-  );
+  try {
+    const followService = new FollowService(new FollowDAO(), new UserDAO());
+    const [items, nextCursor] = await followService.loadMoreFollowers(
+      alias,
+      limit ?? DEFAULT_LIST_LIMIT,
+      cursor
+    );
 
-  const result = {
-    nextCursor,
-    items
-  };
+    const result = {
+      nextCursor,
+      items
+    };
 
-  const response = followListResponseSchema.parse(result);
+    const response = followListResponseSchema.parse(result);
 
-  return {
-    statusCode: 200,
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(response)
-  };
+    return {
+      statusCode: 200,
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(response)
+    };
+  } catch (error) {
+    return handleError(error);
+  }
 };

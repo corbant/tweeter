@@ -4,6 +4,9 @@ import type {
   APIGatewayProxyHandlerV2WithLambdaAuthorizer,
   APIGatewayProxyResultV2
 } from "aws-lambda";
+import { handleError } from "../../utils/handleError";
+import { StatusDAO } from "../../dao/StatusDAO";
+import { UserDAO } from "../../dao/UserDAO";
 
 interface AuthorizerContext {
   alias: string;
@@ -29,10 +32,14 @@ export const handler: APIGatewayProxyHandlerV2WithLambdaAuthorizer<AuthorizerCon
 
   const { content } = bodyResult.data;
 
-  const statusService = new StatusService();
-  await statusService.postStatus(alias, content);
+  try {
+    const statusService = new StatusService(new StatusDAO(), new UserDAO());
+    await statusService.postStatus(alias, content);
 
-  return {
-    statusCode: 204
-  };
+    return {
+      statusCode: 204
+    };
+  } catch (error) {
+    return handleError(error);
+  }
 };

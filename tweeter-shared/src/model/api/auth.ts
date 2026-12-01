@@ -7,7 +7,7 @@ export const registerRequestSchema = z.object({
   firstName: z.string().check(z.minLength(1)),
   lastName: z.string().check(z.minLength(1)),
   password: z.string().check(z.minLength(8)),
-  imageKey: z.optional(z.string())
+  imageKey: z.string().check(z.minLength(1))
 });
 
 export const loginRequestSchema = z.object({

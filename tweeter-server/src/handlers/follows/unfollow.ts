@@ -4,6 +4,9 @@ import type {
   APIGatewayProxyResultV2
 } from "aws-lambda";
 import FollowService from "../../services/FollowService";
+import { handleError } from "../../utils/handleError";
+import { FollowDAO } from "../../dao/FollowDAO";
+import { UserDAO } from "../../dao/UserDAO";
 
 interface AuthorizerContext {
   alias: string;
@@ -28,10 +31,14 @@ export const handler: APIGatewayProxyHandlerV2WithLambdaAuthorizer<AuthorizerCon
 
   const { alias: userToUnfollow } = pathResult.data;
 
-  const followService = new FollowService();
-  await followService.unfollow(alias, userToUnfollow);
+  try {
+    const followService = new FollowService(new FollowDAO(), new UserDAO());
+    await followService.unfollow(alias, userToUnfollow);
 
-  return {
-    statusCode: 204
-  };
+    return {
+      statusCode: 204
+    };
+  } catch (error) {
+    return handleError(error);
+  }
 };

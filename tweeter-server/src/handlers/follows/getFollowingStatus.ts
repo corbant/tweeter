@@ -8,6 +8,9 @@ import type {
   APIGatewayProxyResultV2
 } from "aws-lambda";
 import FollowService from "../../services/FollowService";
+import { handleError } from "../../utils/handleError";
+import { FollowDAO } from "../../dao/FollowDAO";
+import { UserDAO } from "../../dao/UserDAO";
 
 interface AuthorizerContext {
   alias: string;
@@ -32,17 +35,21 @@ export const handler: APIGatewayProxyHandlerV2WithLambdaAuthorizer<AuthorizerCon
 
   const { alias: userToVerify } = pathResult.data;
 
-  const followService = new FollowService();
-  const isFollowing = await followService.getIsFollower(alias, userToVerify);
+  try {
+    const followService = new FollowService(new FollowDAO(), new UserDAO());
+    const isFollowing = await followService.getIsFollower(alias, userToVerify);
 
-  const result: IsFollowingResponse = {
-    isFollowing
-  };
+    const result: IsFollowingResponse = {
+      isFollowing
+    };
 
-  const response = getIsFollowingResponseSchema.parse(result);
+    const response = getIsFollowingResponseSchema.parse(result);
 
-  return {
-    statusCode: 200,
-    body: JSON.stringify(response)
-  };
+    return {
+      statusCode: 200,
+      body: JSON.stringify(response)
+    };
+  } catch (error) {
+    return handleError(error);
+  }
 };

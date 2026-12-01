@@ -4,12 +4,13 @@ import { followeeEntitySchema, followerEntitySchema } from "../db/schemas/follow
 import { Keys, SortKeyPrefixes } from "../db/keys";
 import { decodeCursor, encodeCursor } from "../db/pagination";
 import { PagedResult } from "../models/paging";
+import { getTableArn } from "../utils/tableArn";
 
 export class FollowDAO {
   private readonly tableArn: string;
 
-  constructor(tableArn: string) {
-    this.tableArn = tableArn;
+  constructor() {
+    this.tableArn = getTableArn();
   }
 
   public async follow(follower: string, followee: string): Promise<void> {

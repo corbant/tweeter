@@ -7,12 +7,13 @@ import { PagedResult } from "../models/paging";
 import { decodeCursor, encodeCursor } from "../db/pagination";
 import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
 import { ConflictError } from "../errors/ConflictError";
+import { getTableArn } from "../utils/tableArn";
 
 export class StatusDAO {
   private readonly tableArn: string;
 
-  constructor(tableArn: string) {
-    this.tableArn = tableArn;
+  constructor() {
+    this.tableArn = getTableArn();
   }
 
   public async createStatus(status: {

@@ -7,6 +7,8 @@ import {
 import { APIGatewayProxyEventV2 } from "aws-lambda";
 import type { APIGatewayProxyHandlerV2, APIGatewayProxyResultV2 } from "aws-lambda";
 import UserService from "../../services/UserService";
+import { UserDAO } from "../../dao/UserDAO";
+import { handleError } from "../../utils/handleError";
 
 export const handler: APIGatewayProxyHandlerV2<AuthResponse | ErrorResponse> = async (
   event: APIGatewayProxyEventV2
@@ -26,22 +28,26 @@ export const handler: APIGatewayProxyHandlerV2<AuthResponse | ErrorResponse> = a
 
   const { alias, password } = bodyResult.data;
 
-  const userService = new UserService();
+  try {
+    const userService = new UserService(new UserDAO());
 
-  const [user, authToken] = await userService.login(alias, password);
+    const [user, authToken] = await userService.login(alias, password);
 
-  const result = {
-    authToken,
-    user
-  };
+    const result = {
+      authToken,
+      user
+    };
 
-  const response = authResponseSchema.parse(result);
+    const response = authResponseSchema.parse(result);
 
-  return {
-    statusCode: 200,
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(response)
-  };
+    return {
+      statusCode: 200,
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(response)
+    };
+  } catch (error) {
+    return handleError(error);
+  }
 };

@@ -74,7 +74,7 @@ class UserService {
   }
 
   public async logout(): Promise<void> {
-    await new Promise((res) => setTimeout(res, 1000));
+    await new Promise((res) => setTimeout(res, 500));
   }
 
   public async getUserByAlias(alias: string): Promise<UserProfileData> {
