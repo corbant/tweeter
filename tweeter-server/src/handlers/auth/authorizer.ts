@@ -1,4 +1,6 @@
 import type { APIGatewayRequestSimpleAuthorizerHandlerV2WithContext, Handler } from "aws-lambda";
+import { verifyToken } from "../../utils/jwt";
+import { UnauthorizedError } from "../../errors/UnauthorizedError";
 
 interface AuthorizerContext {
   alias: string;
@@ -10,14 +12,27 @@ export const handler: APIGatewayRequestSimpleAuthorizerHandlerV2WithContext<
   const authorization = event.headers?.authorization;
 
   if (!authorization?.startsWith("Bearer ")) {
-    return { isAuthorized: false, context: { alias: "" } };
+    return unauthorizedResponse;
   }
 
   // remove "Bearer "
-  const alias = authorization.slice(7).trim();
+  const token = authorization.slice(7).trim();
+
+  if (!token) {
+    return unauthorizedResponse;
+  }
+
+  let alias;
+  try {
+    alias = await verifyToken(token);
+  } catch (error) {
+    if (error instanceof UnauthorizedError) {
+      return unauthorizedResponse;
+    }
+  }
 
   if (!alias) {
-    return { isAuthorized: false, context: { alias: "" } };
+    return unauthorizedResponse;
   }
 
   return {
@@ -27,3 +42,5 @@ export const handler: APIGatewayRequestSimpleAuthorizerHandlerV2WithContext<
     }
   };
 };
+
+const unauthorizedResponse = { isAuthorized: false, context: { alias: "" } };

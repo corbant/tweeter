@@ -1,5 +1,6 @@
-import { jwtVerify, SignJWT } from "jose";
+import { errors, jwtVerify, SignJWT } from "jose";
 import { getParameter } from "@aws-lambda-powertools/parameters/ssm";
+import { UnauthorizedError } from "../errors/UnauthorizedError";
 
 const issuer = "tweeter-server";
 const audience = "tweeter-web";
@@ -18,13 +19,19 @@ export const createToken = async (userId: string) => {
 
 export const verifyToken = async (token: string) => {
   const secret = await getJwtSecret();
-  const { payload } = await jwtVerify(token, secret, {
-    algorithms: ["HS256"],
-    issuer,
-    audience
-  });
+  try {
+    const { payload } = await jwtVerify(token, secret, {
+      algorithms: ["HS256"],
+      issuer,
+      audience
+    });
 
-  return payload.sub;
+    return payload.sub;
+  } catch (error) {
+    if (error instanceof errors.JOSEError) {
+      throw new UnauthorizedError();
+    }
+  }
 };
 
 const getJwtSecret = async () => {
