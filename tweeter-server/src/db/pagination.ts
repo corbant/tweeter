@@ -1,4 +1,5 @@
 import * as z from "zod/mini";
+import { InvalidCursorError } from "../errors/InvalidCursorError";
 
 const DynamoCursorSchema = z.object({
   PK: z.string(),
@@ -19,7 +20,7 @@ export function decodeCursor(cursor?: string): DynamoCursor | undefined {
   if (!cursor) return undefined;
 
   if (cursor.length > 2048) {
-    throw new Error("Invalid pagination cursor");
+    throw new InvalidCursorError();
   }
 
   try {
@@ -27,6 +28,6 @@ export function decodeCursor(cursor?: string): DynamoCursor | undefined {
 
     return z.parse(DynamoCursorSchema, decoded);
   } catch {
-    throw new Error("Invalid pagination cursor");
+    throw new InvalidCursorError();
   }
 }

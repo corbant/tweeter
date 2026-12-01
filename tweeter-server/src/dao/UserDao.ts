@@ -3,6 +3,8 @@ import { dynamo } from "../db/client";
 import { BatchGetCommand, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { User } from "../models/user";
 import { Keys, PartitionKeyPrefix } from "../db/keys";
+import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
+import { ConflictError } from "../errors/ConflictError";
 
 export class UserDAO {
   private readonly tableArn: string;
@@ -31,13 +33,21 @@ export class UserDAO {
       followeeCount
     });
 
-    await dynamo.send(
-      new PutCommand({
-        TableName: this.tableArn,
-        Item: entity,
-        ConditionExpression: "attribute_not_exists(PK)"
-      })
-    );
+    try {
+      await dynamo.send(
+        new PutCommand({
+          TableName: this.tableArn,
+          Item: entity,
+          ConditionExpression: "attribute_not_exists(PK)"
+        })
+      );
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) {
+        throw new ConflictError("User already exists");
+      }
+
+      throw error;
+    }
 
     return {
       alias,

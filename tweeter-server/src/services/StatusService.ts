@@ -2,6 +2,7 @@ import { StatusData } from "tweeter-shared/dist/model/api/statuses";
 import { StatusDAO } from "../dao/StatusDAO";
 import { UserDAO } from "../dao/UserDAO";
 import { getImageUrl } from "../utils/image";
+import { NotFoundError } from "../errors/NotFoundError";
 
 class StatusService {
   private readonly statusDao: StatusDAO;
@@ -23,7 +24,9 @@ class StatusService {
       items.map((item) => {
         const user = users.find((user) => user.alias === item.author);
         if (!user) {
-          throw new Error(`User ${item.author} doesn't exist`);
+          throw new Error(
+            `User ${item.author} not found for feed item at timestamp ${item.timestamp}`
+          );
         }
         return {
           author: {
@@ -48,7 +51,7 @@ class StatusService {
     const { items, nextCursor } = await this.statusDao.getStatuses(userAlias, limit, cursor);
     const user = await this.userDao.getUser(userAlias);
     if (!user) {
-      throw new Error(`User ${userAlias} doesn't exist`);
+      throw new NotFoundError(`User ${userAlias}`);
     }
     return [
       items.map((item) => ({

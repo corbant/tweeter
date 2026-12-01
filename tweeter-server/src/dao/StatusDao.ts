@@ -5,6 +5,8 @@ import { feedEntitySchema, statusEntitySchema } from "../db/schemas/status";
 import { Status } from "../models/status";
 import { PagedResult } from "../models/paging";
 import { decodeCursor, encodeCursor } from "../db/pagination";
+import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
+import { ConflictError } from "../errors/ConflictError";
 
 export class StatusDAO {
   private readonly tableArn: string;
@@ -24,13 +26,19 @@ export class StatusDAO {
       content
     });
 
-    await dynamo.send(
-      new PutCommand({
-        TableName: this.tableArn,
-        Item: entity,
-        ConditionExpression: "attribute_not_exists(PK)"
-      })
-    );
+    try {
+      await dynamo.send(
+        new PutCommand({
+          TableName: this.tableArn,
+          Item: entity,
+          ConditionExpression: "attribute_not_exists(PK)"
+        })
+      );
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) {
+        throw new ConflictError("Status already exists");
+      }
+    }
 
     return {
       author: alias,

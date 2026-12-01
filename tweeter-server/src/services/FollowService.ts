@@ -1,7 +1,8 @@
-import { FakeData, UserSummaryData } from "tweeter-shared";
+import { UserSummaryData } from "tweeter-shared";
 import { FollowDAO } from "../dao/FollowDAO";
 import { UserDAO } from "../dao/UserDAO";
 import { getImageUrl } from "../utils/image";
+import { ValidationError } from "../errors/ValidationError";
 
 class FollowService {
   private readonly followDao: FollowDAO;
@@ -69,9 +70,17 @@ class FollowService {
     return isFollower;
   }
   public async follow(userAlias: string, otherUserAlias: string): Promise<void> {
+    if (userAlias === otherUserAlias) {
+      throw new ValidationError("Cannot follow yourself");
+    }
+
     await this.followDao.follow(userAlias, otherUserAlias);
   }
   public async unfollow(userAlias: string, otherUserAlias: string): Promise<void> {
+    if (userAlias === otherUserAlias) {
+      throw new ValidationError("Cannot unfollow yourself");
+    }
+
     await this.followDao.unfollow(userAlias, otherUserAlias);
   }
 }
