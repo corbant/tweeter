@@ -6,6 +6,7 @@ import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserInfo, useUserInfoActions } from "../userInfo/UserInfoHooks";
 import { AppNavbarPresenter, AppNavbarView } from "../../presenter/AppNavbarPresenter";
 import { usePresenter } from "../../presenter";
+import { formatAlias } from "../../lib/alias";
 
 const AppNavbar = () => {
   const location = useLocation();
@@ -50,7 +51,7 @@ const AppNavbar = () => {
           <Nav className="ml-auto">
             <Nav.Item>
               <NavLink
-                to={`/feed/${displayedUser!.alias}`}
+                to={`/feed/${formatAlias(displayedUser!.alias)}`}
                 className={() =>
                   location.pathname.startsWith("/feed/") ? "nav-link active" : "nav-link"
                 }
@@ -60,7 +61,7 @@ const AppNavbar = () => {
             </Nav.Item>
             <Nav.Item>
               <NavLink
-                to={`/story/${displayedUser!.alias}`}
+                to={`/story/${formatAlias(displayedUser!.alias)}`}
                 className={() =>
                   location.pathname.startsWith("/story/") ? "nav-link active" : "nav-link"
                 }
@@ -70,7 +71,7 @@ const AppNavbar = () => {
             </Nav.Item>
             <Nav.Item>
               <NavLink
-                to={`/followees/${displayedUser!.alias}`}
+                to={`/followees/${formatAlias(displayedUser!.alias)}`}
                 className={() =>
                   location.pathname.startsWith("/followees/") ? "nav-link active" : "nav-link"
                 }
@@ -80,7 +81,7 @@ const AppNavbar = () => {
             </Nav.Item>
             <Nav.Item>
               <NavLink
-                to={`/followers/${displayedUser!.alias}`}
+                to={`/followers/${formatAlias(displayedUser!.alias)}`}
                 className={() =>
                   location.pathname.startsWith("/followers/") ? "nav-link active" : "nav-link"
                 }

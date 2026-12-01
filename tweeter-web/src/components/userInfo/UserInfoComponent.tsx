@@ -5,6 +5,7 @@ import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserInfo, useUserInfoActions } from "./UserInfoHooks";
 import { UserInfoPresenter, UserInfoView } from "../../presenter/UserInfoPresenter";
 import { usePresenter } from "../../presenter";
+import { formatAlias } from "../../lib/alias";
 
 const UserInfo = () => {
   const [isFollower, setIsFollower] = useState(false);
@@ -42,7 +43,7 @@ const UserInfo = () => {
   const switchToLoggedInUser = (event: React.MouseEvent): void => {
     event.preventDefault();
     setDisplayedUser(currentUser!);
-    navigate(`${getBaseUrl()}/${currentUser!.alias}`);
+    navigate(`${getBaseUrl()}/${formatAlias(currentUser!.alias)}`);
   };
 
   const getBaseUrl = (): string => {
@@ -79,7 +80,7 @@ const UserInfo = () => {
               {!displayedUser.equals(currentUser) && (
                 <p id="returnToLoggedInUser">
                   Return to{" "}
-                  <Link to={`./${currentUser.alias}`} onClick={switchToLoggedInUser}>
+                  <Link to={`./${formatAlias(currentUser.alias)}`} onClick={switchToLoggedInUser}>
                     logged in user
                   </Link>
                 </p>
@@ -87,7 +88,7 @@ const UserInfo = () => {
               <h2>
                 <b>{displayedUser.name}</b>
               </h2>
-              <h3>{displayedUser.alias}</h3>
+              <h3>{formatAlias(displayedUser.alias)}</h3>
               <br />
               {followeeCount > -1 && followerCount > -1 && (
                 <div>

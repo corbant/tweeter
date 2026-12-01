@@ -9,6 +9,7 @@ import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserInfoActions } from "../../userInfo/UserInfoHooks";
 import { RegisterPresenter, RegisterView } from "../../../presenter/RegisterPresenter";
 import { usePresenter } from "../../../presenter";
+import { formatAlias } from "../../../lib/alias";
 
 const Register = () => {
   const [firstName, setFirstName] = useState("");
@@ -64,7 +65,7 @@ const Register = () => {
 
   const registerSuccess = (user: UserProfile, rememberMe: boolean) => {
     updateUserInfo(user, user, rememberMe);
-    navigate(`/feed/${user.alias}`);
+    navigate(`/feed/${formatAlias(user.alias)}`);
   };
 
   const listener: RegisterView = {

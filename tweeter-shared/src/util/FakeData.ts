@@ -8,28 +8,28 @@ const FEMALE_IMAGE_URL: string =
 
 export class FakeData {
   private readonly allUsers: UserProfile[] = [
-    new UserProfile("Allen", "Anderson", "@allen", MALE_IMAGE_URL, 0, 0),
-    new UserProfile("Amy", "Ames", "@amy", FEMALE_IMAGE_URL, 0, 0),
-    new UserProfile("Bob", "Bobson", "@bob", MALE_IMAGE_URL, 0, 0),
-    new UserProfile("Bonnie", "Beatty", "@bonnie", FEMALE_IMAGE_URL, 0, 0),
-    new UserProfile("Chris", "Colston", "@chris", MALE_IMAGE_URL, 0, 0),
-    new UserProfile("Cindy", "Coats", "@cindy", FEMALE_IMAGE_URL, 0, 0),
-    new UserProfile("Dan", "Donaldson", "@dan", MALE_IMAGE_URL, 0, 0),
-    new UserProfile("Dee", "Dempsey", "@dee", FEMALE_IMAGE_URL, 0, 0),
-    new UserProfile("Elliott", "Enderson", "@elliott", MALE_IMAGE_URL, 0, 0),
-    new UserProfile("Elizabeth", "Engle", "@elizabeth", FEMALE_IMAGE_URL, 0, 0),
-    new UserProfile("Frank", "Frandson", "@frank", MALE_IMAGE_URL, 0, 0),
-    new UserProfile("Fran", "Franklin", "@fran", FEMALE_IMAGE_URL, 0, 0),
-    new UserProfile("Gary", "Gilbert", "@gary", MALE_IMAGE_URL, 0, 0),
-    new UserProfile("Giovanna", "Giles", "@giovanna", FEMALE_IMAGE_URL, 0, 0),
-    new UserProfile("Henry", "Henderson", "@henry", MALE_IMAGE_URL, 0, 0),
-    new UserProfile("Helen", "Hopwell", "@helen", FEMALE_IMAGE_URL, 0, 0),
-    new UserProfile("Igor", "Isaacson", "@igor", MALE_IMAGE_URL, 0, 0),
-    new UserProfile("Isabel", "Isaacson", "@isabel", FEMALE_IMAGE_URL, 0, 0),
-    new UserProfile("Justin", "Jones", "@justin", MALE_IMAGE_URL, 0, 0),
-    new UserProfile("Jill", "Johnson", "@jill", FEMALE_IMAGE_URL, 0, 0),
-    new UserProfile("Kent", "Knudson", "@kent", MALE_IMAGE_URL, 0, 0),
-    new UserProfile("Kathy", "Kunzler", "@kathy", FEMALE_IMAGE_URL, 0, 0)
+    new UserProfile("Allen", "Anderson", "allen", MALE_IMAGE_URL, 0, 0),
+    new UserProfile("Amy", "Ames", "amy", FEMALE_IMAGE_URL, 0, 0),
+    new UserProfile("Bob", "Bobson", "bob", MALE_IMAGE_URL, 0, 0),
+    new UserProfile("Bonnie", "Beatty", "bonnie", FEMALE_IMAGE_URL, 0, 0),
+    new UserProfile("Chris", "Colston", "chris", MALE_IMAGE_URL, 0, 0),
+    new UserProfile("Cindy", "Coats", "cindy", FEMALE_IMAGE_URL, 0, 0),
+    new UserProfile("Dan", "Donaldson", "dan", MALE_IMAGE_URL, 0, 0),
+    new UserProfile("Dee", "Dempsey", "dee", FEMALE_IMAGE_URL, 0, 0),
+    new UserProfile("Elliott", "Enderson", "elliott", MALE_IMAGE_URL, 0, 0),
+    new UserProfile("Elizabeth", "Engle", "elizabeth", FEMALE_IMAGE_URL, 0, 0),
+    new UserProfile("Frank", "Frandson", "frank", MALE_IMAGE_URL, 0, 0),
+    new UserProfile("Fran", "Franklin", "fran", FEMALE_IMAGE_URL, 0, 0),
+    new UserProfile("Gary", "Gilbert", "gary", MALE_IMAGE_URL, 0, 0),
+    new UserProfile("Giovanna", "Giles", "giovanna", FEMALE_IMAGE_URL, 0, 0),
+    new UserProfile("Henry", "Henderson", "henry", MALE_IMAGE_URL, 0, 0),
+    new UserProfile("Helen", "Hopwell", "helen", FEMALE_IMAGE_URL, 0, 0),
+    new UserProfile("Igor", "Isaacson", "igor", MALE_IMAGE_URL, 0, 0),
+    new UserProfile("Isabel", "Isaacson", "isabel", FEMALE_IMAGE_URL, 0, 0),
+    new UserProfile("Justin", "Jones", "justin", MALE_IMAGE_URL, 0, 0),
+    new UserProfile("Jill", "Johnson", "jill", FEMALE_IMAGE_URL, 0, 0),
+    new UserProfile("Kent", "Knudson", "kent", MALE_IMAGE_URL, 0, 0),
+    new UserProfile("Kathy", "Kunzler", "kathy", FEMALE_IMAGE_URL, 0, 0)
   ];
 
   // Allows mocking of fake users
@@ -93,7 +93,7 @@ export class FakeData {
         const mention = j < this.fakeUsers.length - 1 ? this.fakeUsers[j + 1] : this.fakeUsers[0];
 
         const post = `Post ${i} ${j}
-        My friend ${mention.alias} likes this website: http://byu.edu. Do you? 
+        My friend @${mention.alias} likes this website: http://byu.edu. Do you?
         Or do you prefer this one: http://cs.byu.edu?`;
         const timestamp = timestampStart + 30000000000 * (i * this.fakeUsers.length + j);
         const status = new Status(post, sender, timestamp);

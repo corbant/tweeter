@@ -1,6 +1,9 @@
 import * as z from "@zod/mini";
 
-export const aliasSchema = z.string().check(z.minLength(1));
+export const aliasSchema = z.string().check(
+  z.minLength(1),
+  z.refine((alias) => !alias.startsWith("@"))
+);
 
 export const userAliasParamsSchema = z.object({
   alias: aliasSchema

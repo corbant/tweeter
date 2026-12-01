@@ -13,6 +13,7 @@ import { FollowerPresenter } from "./presenter/FollowerPresenter";
 import { PagedStatusItemView } from "./presenter/PagedStatusItemPresenter";
 import { FeedPresenter } from "./presenter/FeedPresenter";
 import { StoryPresenter } from "./presenter/StoryPresenter";
+import { formatAlias } from "./lib/alias";
 
 const App = () => {
   const { currentUser } = useUserInfo();
@@ -37,7 +38,7 @@ const AuthenticatedRoutes = () => {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        <Route index element={<Navigate to={`/feed/${displayedUser!.alias}`} />} />
+        <Route index element={<Navigate to={`/feed/${formatAlias(displayedUser!.alias)}`} />} />
         <Route
           path="feed/:displayedUser"
           element={
@@ -79,7 +80,10 @@ const AuthenticatedRoutes = () => {
           }
         />
         <Route path="logout" element={<Navigate to="/login" />} />
-        <Route path="*" element={<Navigate to={`/feed/${displayedUser!.alias}`} />} />
+        <Route
+          path="*"
+          element={<Navigate to={`/feed/${formatAlias(displayedUser!.alias)}`} />}
+        />
       </Route>
     </Routes>
   );

@@ -9,6 +9,7 @@ import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserInfoActions } from "../../userInfo/UserInfoHooks";
 import { LoginPresenter, LoginView } from "../../../presenter/LoginPresenter";
 import { usePresenter } from "../../../presenter";
+import { formatAlias } from "../../../lib/alias";
 
 interface Props {
   originalUrl?: string;
@@ -41,7 +42,7 @@ const Login = (props: Props) => {
     if (!!props.originalUrl) {
       navigate(props.originalUrl);
     } else {
-      navigate(`/feed/${user.alias}`);
+      navigate(`/feed/${formatAlias(user.alias)}`);
     }
   };
 

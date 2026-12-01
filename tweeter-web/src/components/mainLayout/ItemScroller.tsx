@@ -5,6 +5,7 @@ import { useParams } from "react-router-dom";
 import { PagedPresenter, PagedView } from "../../presenter/PagedPresenter";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { usePresenter } from "../../presenter";
+import { normalizeAlias } from "../../lib/alias";
 
 interface Props<T> {
   presenterFactory: (view: PagedView<T>) => PagedPresenter<T, unknown>;
@@ -29,7 +30,10 @@ function ItemScroller<T>(props: Props<T>) {
   };
 
   useEffect(() => {
-    if (displayedUserAliasParam && displayedUserAliasParam != displayedUser!.alias) {
+    if (
+      displayedUserAliasParam &&
+      normalizeAlias(displayedUserAliasParam) !== displayedUser!.alias
+    ) {
       presenter.getUser(displayedUserAliasParam!).then((toUser) => {
         if (toUser) {
           setDisplayedUser(toUser);

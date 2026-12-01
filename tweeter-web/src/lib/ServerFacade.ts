@@ -16,6 +16,7 @@ import {
 } from "tweeter-shared";
 import { ClientCommunicator } from "./ClientCommunicator";
 import { AuthStorage } from "./AuthStorage";
+import { normalizeAlias } from "./alias";
 
 declare const process: {
   env: Record<string, string | undefined>;
@@ -32,7 +33,7 @@ export class ServerFacade {
   }
 
   public async getUserProfile(alias: string): Promise<UserProfile> {
-    const url = `/users/${alias}`;
+    const url = `/users/${normalizeAlias(alias)}`;
     const response = await this.clientCommunicator.doRequest<undefined, UserProfileResponse>(
       undefined,
       url,
@@ -51,7 +52,7 @@ export class ServerFacade {
     if (cursor) {
       params.set("cursor", cursor);
     }
-    const url = `/users/${alias}/followees?${params.toString()}`;
+    const url = `/users/${normalizeAlias(alias)}/followees?${params.toString()}`;
     const response = await this.clientCommunicator.doRequest<undefined, FollowListResponse>(
       undefined,
       url,
@@ -78,7 +79,7 @@ export class ServerFacade {
     if (cursor) {
       params.set("cursor", cursor);
     }
-    const url = `/users/${alias}/followers?${params.toString()}`;
+    const url = `/users/${normalizeAlias(alias)}/followers?${params.toString()}`;
     const response = await this.clientCommunicator.doRequest<undefined, FollowListResponse>(
       undefined,
       url,
@@ -97,7 +98,7 @@ export class ServerFacade {
   }
 
   public async getIsFollowing(alias: string): Promise<boolean> {
-    const url = `/me/following/${alias}`;
+    const url = `/me/following/${normalizeAlias(alias)}`;
     const response = await this.clientCommunicator.doRequest<undefined, IsFollowingResponse>(
       undefined,
       url,
@@ -110,12 +111,12 @@ export class ServerFacade {
   }
 
   public async followUser(alias: string): Promise<void> {
-    const url = `/me/following/${alias}`;
+    const url = `/me/following/${normalizeAlias(alias)}`;
     await this.clientCommunicator.doRequest<undefined, undefined>(undefined, url, "PUT");
   }
 
   public async unfollowUser(alias: string): Promise<void> {
-    const url = `/me/following/${alias}`;
+    const url = `/me/following/${normalizeAlias(alias)}`;
     await this.clientCommunicator.doRequest<undefined, undefined>(undefined, url, "DELETE");
   }
 
@@ -128,7 +129,7 @@ export class ServerFacade {
     if (cursor) {
       params.set("cursor", cursor);
     }
-    const url = `/users/${alias}/feed?${params.toString()}`;
+    const url = `/users/${normalizeAlias(alias)}/feed?${params.toString()}`;
     const response = await this.clientCommunicator.doRequest<undefined, StatusListResponse>(
       undefined,
       url,
@@ -155,7 +156,7 @@ export class ServerFacade {
     if (cursor) {
       params.set("cursor", cursor);
     }
-    const url = `/users/${alias}/story?${params.toString()}`;
+    const url = `/users/${normalizeAlias(alias)}/story?${params.toString()}`;
     const response = await this.clientCommunicator.doRequest<undefined, StatusListResponse>(
       undefined,
       url,
@@ -188,7 +189,7 @@ export class ServerFacade {
     const url = `/auth/login`;
     const response = await this.clientCommunicator.doRequest<LoginRequest, AuthResponse>(
       {
-        alias,
+        alias: normalizeAlias(alias),
         password
       },
       url,
@@ -209,7 +210,7 @@ export class ServerFacade {
     const url = `/auth/register`;
     const response = await this.clientCommunicator.doRequest<RegisterRequest, AuthResponse>(
       {
-        alias,
+        alias: normalizeAlias(alias),
         firstName,
         lastName,
         password,

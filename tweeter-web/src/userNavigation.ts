@@ -4,6 +4,7 @@ import { useMessageActions } from "./components/toaster/MessageHooks";
 import { useUserInfo, useUserInfoActions } from "./components/userInfo/UserInfoHooks";
 import { UserNavigationPresenter, UserNavigationView } from "./presenter/UserNavigationPresenter";
 import { usePresenter } from "./presenter";
+import { formatAlias } from "./lib/alias";
 
 export const useUserNavigation = (featurePath: string) => {
   const { displayErrorMessage } = useMessageActions();
@@ -13,7 +14,7 @@ export const useUserNavigation = (featurePath: string) => {
 
   const onUserFound = (user: UserProfile) => {
     setDisplayedUser(user);
-    navigate(`${featurePath}/${user.alias}`);
+    navigate(`${featurePath}/${formatAlias(user.alias)}`);
   };
 
   const listener: UserNavigationView = {
@@ -26,7 +27,7 @@ export const useUserNavigation = (featurePath: string) => {
   const navigateToUser = async (event: React.MouseEvent): Promise<void> => {
     event.preventDefault();
 
-    presenter.navigateToUser(displayedUser!, event.target.toString());
+    presenter.navigateToUser(displayedUser!, event.currentTarget.textContent ?? "");
   };
 
   return {

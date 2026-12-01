@@ -2,6 +2,7 @@ import { UserProfile, UserSummary } from "tweeter-shared";
 import UserService from "../model/service/UserService";
 import { Presenter, View } from "./Presenter";
 import { serverFacade, ServerFacade } from "../lib/ServerFacade";
+import { normalizeAlias } from "../lib/alias";
 
 export interface UserNavigationView extends View {
   userFound: (user: UserProfile) => void;
@@ -33,7 +34,7 @@ export class UserNavigationPresenter extends Presenter<UserNavigationView> {
 
   private extractAlias(value: string): string {
     const index = value.indexOf("@");
-    return value.substring(index);
+    return normalizeAlias(index < 0 ? value : value.slice(index));
   }
 
   private async getUser(alias: string): Promise<UserProfile | null> {

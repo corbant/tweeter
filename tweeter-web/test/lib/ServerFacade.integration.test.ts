@@ -14,7 +14,7 @@ describe("ServerFacade Integration", () => {
   });
 
   it("registers a new user", async () => {
-    const uniqueAlias = `@integration${Date.now()}`;
+    const uniqueAlias = `integration${Date.now()}`;
     const imageKey = await serverFacade.uploadImage(
       new File(["test image"], "profile.png", { type: "image/png" })
     );
@@ -36,9 +36,9 @@ describe("ServerFacade Integration", () => {
   });
 
   it("gets a page of followers", async () => {
-    await serverFacade.login("@allen", "testPassword");
+    await serverFacade.login("allen", "testPassword");
 
-    const [followers, nextCursor] = await serverFacade.getMoreFollowers("@allen", 10, null);
+    const [followers, nextCursor] = await serverFacade.getMoreFollowers("allen", 10, null);
 
     expect(Array.isArray(followers)).toBe(true);
     expect(followers.length).toBeGreaterThan(0);
@@ -54,10 +54,10 @@ describe("ServerFacade Integration", () => {
   });
 
   it("gets follower and followee counts", async () => {
-    const profile = await serverFacade.getUserProfile("@allen");
+    const profile = await serverFacade.getUserProfile("allen");
 
     expect(profile).toBeDefined();
-    expect(profile.alias).toBe("@allen");
+    expect(profile.alias).toBe("allen");
     expect(typeof profile.followerCount).toBe("number");
     expect(typeof profile.followeeCount).toBe("number");
   });

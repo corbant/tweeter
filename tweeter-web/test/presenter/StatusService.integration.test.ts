@@ -13,10 +13,10 @@ describe("StatusService integration", () => {
 
   it("successfully retrieves a user's story page", async () => {
     const facade = new ServerFacade(process.env.VITE_SERVER_BASE_URL);
-    await facade.login("@allen", "testPassword");
+    await facade.login("allen", "testPassword");
 
     const statusService = new StatusService(facade);
-    const [statuses, nextCursor] = await statusService.getStory("@allen", 10, null);
+    const [statuses, nextCursor] = await statusService.getStory("allen", 10, null);
 
     expect(Array.isArray(statuses)).toBe(true);
 
