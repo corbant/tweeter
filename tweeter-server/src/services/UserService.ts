@@ -5,12 +5,15 @@ import { UserDAO } from "../dao/UserDAO";
 import { getImageUrl } from "../utils/image";
 import { InvalidCredentialsError } from "../errors/InvalidCredentialsError";
 import { NotFoundError } from "../errors/NotFoundError";
+import { ImageService } from "./ImageService";
 
 class UserService {
   private readonly userDao: UserDAO;
+  private readonly imageService: ImageService;
 
-  constructor(userDao: UserDAO) {
+  constructor(userDao: UserDAO, imageService: ImageService) {
     this.userDao = userDao;
+    this.imageService = imageService;
   }
 
   public async login(alias: string, password: string): Promise<[UserProfileData, AuthTokenData]> {
@@ -49,12 +52,14 @@ class UserService {
   ): Promise<[UserProfileData, AuthTokenData]> {
     const passwordHash = await bcrypt.hash(password, 12);
 
+    const permanentImageKey = await this.imageService.finalizeImage(imageKey, alias);
+
     const user = await this.userDao.createUser({
       firstName,
       lastName,
       alias,
       passwordHash,
-      imageKey
+      imageKey: permanentImageKey
     });
 
     const authToken = await createToken(user.alias);
