@@ -25,14 +25,16 @@ export const Keys = {
   })
 } as const;
 
-export const KeyPrefixes = {
+export const PartitionKeyPrefix = "USER#";
+
+export const SortKeyPrefixes = {
   status: "STATUS#",
   following: "FOLLOWING#",
   follower: "FOLLOWER#",
   feed: "FEED#"
 } as const;
 
-export const KeyParsers = {
+export const SortKeyParsers = {
   feed: (sk: string) => {
     const match = /^FEED#(\d+)#([^#]+)$/.exec(sk);
 

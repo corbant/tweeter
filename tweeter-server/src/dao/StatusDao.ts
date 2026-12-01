@@ -1,6 +1,6 @@
 import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { dynamo } from "../db/client";
-import { KeyParsers, KeyPrefixes, Keys } from "../db/keys";
+import { SortKeyParsers, SortKeyPrefixes, Keys } from "../db/keys";
 import { feedEntitySchema, statusEntitySchema } from "../db/schemas/status";
 import { Status } from "../models/status";
 import { PagedResult } from "../models/paging";
@@ -43,7 +43,7 @@ export class StatusDAO {
     alias: string,
     limit: number,
     cursor?: string
-  ): Promise<PagedResult<Status> | null> {
+  ): Promise<PagedResult<Status>> {
     const exclusiveStartKey = decodeCursor(cursor);
 
     const result = await dynamo.send(
@@ -52,7 +52,7 @@ export class StatusDAO {
         KeyConditionExpression: "PK = :pk AND begins_with(SK, :prefix)",
         ExpressionAttributeValues: {
           ":pk": Keys.user(alias).PK,
-          ":prefix": KeyPrefixes.status
+          ":prefix": SortKeyPrefixes.status
         },
         ScanIndexForward: false,
         Limit: limit,
@@ -60,13 +60,9 @@ export class StatusDAO {
       })
     );
 
-    if (!result.Items) {
-      return null;
-    }
-
-    const statuses = result.Items?.map((item) => {
+    const statuses = (result.Items ?? []).map((item) => {
       const entity = statusEntitySchema.parse(item);
-      const { timestamp } = KeyParsers.status(entity.SK);
+      const { timestamp } = SortKeyParsers.status(entity.SK);
       return {
         author: alias,
         timestamp,
@@ -86,7 +82,7 @@ export class StatusDAO {
     alias: string,
     limit: number,
     cursor?: string
-  ): Promise<PagedResult<Status> | null> {
+  ): Promise<PagedResult<Status>> {
     const exclusiveStartKey = decodeCursor(cursor);
 
     const result = await dynamo.send(
@@ -95,7 +91,7 @@ export class StatusDAO {
         KeyConditionExpression: "PK = :pk AND begins_with(SK, :prefix)",
         ExpressionAttributeValues: {
           ":pk": Keys.user(alias).PK,
-          ":prefix": KeyPrefixes.feed
+          ":prefix": SortKeyPrefixes.feed
         },
         ScanIndexForward: false,
         Limit: limit,
@@ -103,13 +99,9 @@ export class StatusDAO {
       })
     );
 
-    if (!result.Items) {
-      return null;
-    }
-
-    const statuses = result.Items?.map((item) => {
+    const statuses = (result.Items ?? []).map((item) => {
       const entity = feedEntitySchema.parse(item);
-      const { author, timestamp } = KeyParsers.feed(entity.SK);
+      const { author, timestamp } = SortKeyParsers.feed(entity.SK);
       return {
         author: author,
         timestamp: timestamp,

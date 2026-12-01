@@ -1,42 +1,76 @@
-import { FakeData, Status } from "tweeter-shared";
 import { StatusData } from "tweeter-shared/dist/model/api/statuses";
 import { StatusDAO } from "../dao/StatusDAO";
+import { UserDAO } from "../dao/UserDAO";
+import { getImageUrl } from "../utils/image";
 
 class StatusService {
-  private dao: StatusDAO;
-  constructor(dao: StatusDAO) {
-    this.dao = dao;
+  private readonly statusDao: StatusDAO;
+  private readonly userDao: UserDAO;
+
+  constructor(statusDao: StatusDAO, userDao: UserDAO) {
+    this.statusDao = statusDao;
+    this.userDao = userDao;
   }
+
   public async getFeed(
     userAlias: string,
     limit: number,
-    cursor: string | null
+    cursor?: string
   ): Promise<[StatusData[], string | null]> {
-    return this.getFakeData(userAlias, limit, cursor);
+    const { items, nextCursor } = await this.statusDao.getFeed(userAlias, limit, cursor);
+    const users = await this.userDao.getUsers(items.map((item) => item.author));
+    return [
+      items.map((item) => {
+        const user = users.find((user) => user.alias === item.author);
+        if (!user) {
+          throw new Error(`User ${item.author} doesn't exist`);
+        }
+        return {
+          author: {
+            alias: user.alias,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            imageUrl: getImageUrl(user.imageKey)
+          },
+          content: item.content,
+          timestamp: item.timestamp
+        };
+      }),
+      nextCursor ?? null
+    ];
   }
+
   public async getStory(
     userAlias: string,
     limit: number,
-    cursor: string | null
+    cursor?: string
   ): Promise<[StatusData[], string | null]> {
-    return this.getFakeData(userAlias, limit, cursor);
+    const { items, nextCursor } = await this.statusDao.getStatuses(userAlias, limit, cursor);
+    const user = await this.userDao.getUser(userAlias);
+    if (!user) {
+      throw new Error(`User ${userAlias} doesn't exist`);
+    }
+    return [
+      items.map((item) => ({
+        author: {
+          alias: user.alias,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          imageUrl: getImageUrl(user.imageKey)
+        },
+        content: item.content,
+        timestamp: item.timestamp
+      })),
+      nextCursor ?? null
+    ];
   }
+
   public async postStatus(userAlias: string, content: string): Promise<void> {
-    await this.dao.createStatus({
+    await this.statusDao.createStatus({
       alias: userAlias,
       content,
       timestamp: Date.now()
     });
-  }
-
-  private async getFakeData(
-    userAlias: string,
-    limit: number,
-    cursor: string | null
-  ): Promise<[StatusData[], string | null]> {
-    const [items, nextCursor] = FakeData.instance.getPageOfStatuses(cursor, limit);
-    const data = items.map((status) => status.toJSON());
-    return [data, nextCursor];
   }
 }
 

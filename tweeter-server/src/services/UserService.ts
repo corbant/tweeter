@@ -5,9 +5,9 @@ import { UserDAO } from "../dao/UserDAO";
 import { getImageUrl } from "../utils/image";
 
 class UserService {
-  private dao: UserDAO;
-  constructor(dao: UserDAO) {
-    this.dao = dao;
+  private userDao: UserDAO;
+  constructor(userDao: UserDAO) {
+    this.userDao = userDao;
   }
   public async login(alias: string, password: string): Promise<[UserProfileData, AuthTokenData]> {
     return [FakeData.instance.fakeUsers[0].toJSON(), alias];
@@ -20,7 +20,13 @@ class UserService {
     imageKey: string
   ): Promise<[UserProfileData, AuthTokenData]> {
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await this.dao.createUser({ firstName, lastName, alias, passwordHash, imageKey });
+    const user = await this.userDao.createUser({
+      firstName,
+      lastName,
+      alias,
+      passwordHash,
+      imageKey
+    });
     const authToken = await createToken(user.alias);
     const imageUrl = getImageUrl(user.imageKey);
     return [
