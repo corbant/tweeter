@@ -133,6 +133,7 @@ export class TweeterServerStack extends cdk.Stack {
     });
 
     table.grantWriteData(followLambda);
+    table.grant(followLambda, "dynamodb:TransactWriteItems");
 
     const unfollowLambda = new NodejsFunction(this, "UnfollowLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -146,6 +147,7 @@ export class TweeterServerStack extends cdk.Stack {
     });
 
     table.grantWriteData(unfollowLambda);
+    table.grant(unfollowLambda, "dynamodb:TransactWriteItems");
 
     const getFeedLambda = new NodejsFunction(this, "FeedLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -200,7 +202,7 @@ export class TweeterServerStack extends cdk.Stack {
       }
     });
 
-    table.grantReadWriteData(loginLambda);
+    table.grantReadData(loginLambda);
 
     const logoutLambda = new NodejsFunction(this, "LogoutLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -214,8 +216,6 @@ export class TweeterServerStack extends cdk.Stack {
       }
     });
 
-    table.grantReadWriteData(logoutLambda);
-
     const registerLambda = new NodejsFunction(this, "RegisterLambda", {
       runtime: Runtime.NODEJS_LATEST,
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/auth/register.ts"),
@@ -228,7 +228,7 @@ export class TweeterServerStack extends cdk.Stack {
       }
     });
 
-    table.grantReadWriteData(registerLambda);
+    table.grantWriteData(registerLambda);
     imageBucket.grantRead(registerLambda, "temp/profile-images/*");
     imageBucket.grantPut(registerLambda, "profiles/*");
 
@@ -248,13 +248,8 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/auth/authorizer.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64,
-      environment: {
-        TABLE_ARN: table.tableArn
-      }
+      architecture: Architecture.ARM_64
     });
-
-    table.grantReadData(authorizerLambda);
 
     const authorizer = new HttpLambdaAuthorizer("ApiAuthorizer", authorizerLambda, {
       responseTypes: [HttpLambdaResponseType.SIMPLE],
