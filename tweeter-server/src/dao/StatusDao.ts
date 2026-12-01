@@ -7,7 +7,7 @@ import { PagedResult } from "../models/paging";
 import { decodeCursor, encodeCursor } from "../db/pagination";
 
 export class StatusDAO {
-  private tableArn: string;
+  private readonly tableArn: string;
 
   constructor(tableArn: string) {
     this.tableArn = tableArn;

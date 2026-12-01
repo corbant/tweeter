@@ -5,7 +5,7 @@ import { UserDAO } from "../dao/UserDAO";
 import { getImageUrl } from "../utils/image";
 
 class UserService {
-  private userDao: UserDAO;
+  private readonly userDao: UserDAO;
 
   constructor(userDao: UserDAO) {
     this.userDao = userDao;

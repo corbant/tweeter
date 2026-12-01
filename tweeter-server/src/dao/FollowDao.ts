@@ -1,10 +1,9 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 
 export class FollowDAO {
-  private TABLE_ARN: string;
-  private client: DynamoDBClient;
+  private readonly tableArn: string;
+
   constructor(tableArn: string) {
-    this.TABLE_ARN = tableArn;
-    this.client = new DynamoDBClient();
+    this.tableArn = tableArn;
   }
 }
