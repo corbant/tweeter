@@ -258,8 +258,6 @@ export class ServerFacade {
   }
 
   public async logout(): Promise<void> {
-    const url = `/auth/logout`;
-    await this.clientCommunicator.doRequest<undefined, undefined>(undefined, url, "POST");
     AuthStorage.clearToken();
   }
 }

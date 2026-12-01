@@ -22,9 +22,13 @@ function ItemScroller<T>(props: Props<T>) {
 
   const addItems = (newItems: T[]) => setItems((previousItems) => [...previousItems, ...newItems]);
   const loadMoreItems = () => {
-    return presenter.loadMoreItems(displayedUser!.alias);
+    if (!displayedUser) {
+      return Promise.resolve();
+    }
+
+    return presenter.loadMoreItems(displayedUser.alias);
   };
-  const reset = async () => {
+  const reset = () => {
     setItems(() => []);
     presenter.reset();
   };
@@ -44,7 +48,9 @@ function ItemScroller<T>(props: Props<T>) {
 
   useEffect(() => {
     reset();
-    loadMoreItems();
+    if (displayedUser) {
+      loadMoreItems();
+    }
   }, [displayedUser]);
 
   const listener: PagedView<T> = {

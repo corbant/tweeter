@@ -32,7 +32,6 @@ export class AppNavbarPresenter extends Presenter<AppNavbarView> {
   }
 
   private async logout() {
-    // Pause so we can see the logging out message. Delete when the call to the server is implemented.
-    this.userService.logout();
+    await this.userService.logout();
   }
 }
