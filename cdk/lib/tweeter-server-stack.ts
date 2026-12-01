@@ -6,6 +6,8 @@ import { Architecture, Runtime } from "aws-cdk-lib/aws-lambda";
 import * as apigateway from "aws-cdk-lib/aws-apigatewayv2";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import * as iam from "aws-cdk-lib/aws-iam";
+import * as sources from "aws-cdk-lib/aws-lambda-event-sources";
+import * as lambda from "aws-cdk-lib/aws-lambda";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import {
   HttpLambdaAuthorizer,
@@ -25,16 +27,17 @@ export class TweeterServerStack extends cdk.Stack {
 
     const table = new dynamodb.Table(this, "TweeterTable", {
       partitionKey: {
-        name: "pk",
+        name: "PK",
         type: dynamodb.AttributeType.STRING
       },
       sortKey: {
-        name: "sk",
+        name: "SK",
         type: dynamodb.AttributeType.STRING
       },
       billingMode: dynamodb.BillingMode.PROVISIONED,
       writeCapacity: 25,
-      readCapacity: 25
+      readCapacity: 25,
+      stream: dynamodb.StreamViewType.NEW_IMAGE
     });
 
     const imageBucket = new s3.Bucket(this, "ImageBucket", {
@@ -256,6 +259,40 @@ export class TweeterServerStack extends cdk.Stack {
     });
 
     imageBucket.grantPut(uploadImageLambda, "temp/profile-images/*");
+
+    const feedWriterLambda = new NodejsFunction(this, "FeedWriterLambda", {
+      runtime: Runtime.NODEJS_LATEST,
+      entry: path.join(__dirname, "../../tweeter-server/src/handlers/statuses/feedWriter.ts"),
+      handler: "handler",
+      projectRoot,
+      architecture: Architecture.ARM_64,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
+    });
+
+    table.grantReadWriteData(feedWriterLambda);
+
+    feedWriterLambda.addEventSource(
+      new sources.DynamoEventSource(table, {
+        startingPosition: lambda.StartingPosition.LATEST,
+        batchSize: 10,
+        retryAttempts: 3,
+        bisectBatchOnError: true,
+        filters: [
+          lambda.FilterCriteria.filter({
+            eventName: lambda.FilterRule.isEqual("INSERT"),
+            dynamodb: {
+              Keys: {
+                SK: {
+                  S: lambda.FilterRule.beginsWith("STATUS#")
+                }
+              }
+            }
+          })
+        ]
+      })
+    );
 
     const authorizerLambda = new NodejsFunction(this, "AuthorizerLambda", {
       runtime: Runtime.NODEJS_LATEST,

@@ -1,4 +1,4 @@
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { BatchWriteCommand, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { dynamo } from "../db/client";
 import { SortKeyParsers, SortKeyPrefixes, Keys } from "../db/keys";
 import { feedEntitySchema, statusEntitySchema } from "../db/schemas/status";
@@ -124,5 +124,30 @@ export class StatusDAO {
       items: statuses,
       nextCursor
     };
+  }
+
+  public async addStatusToFeeds(followers: string[], status: Status): Promise<void> {
+    for (let i = 0; i < followers.length; i += 25) {
+      const batch = followers.slice(i, i + 25);
+
+      await dynamo.send(
+        new BatchWriteCommand({
+          RequestItems: {
+            [this.tableArn]: batch.map((alias) => {
+              const entity = feedEntitySchema.parse({
+                ...Keys.feed(alias, status.timestamp, status.author),
+                content: status.content
+              });
+
+              return {
+                PutRequest: {
+                  Item: entity
+                }
+              };
+            })
+          }
+        })
+      );
+    }
   }
 }

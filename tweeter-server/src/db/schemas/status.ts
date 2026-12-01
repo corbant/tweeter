@@ -7,7 +7,7 @@ export const statusEntitySchema = z.object({
 });
 
 export const feedEntitySchema = z.object({
-  PK: z.string().check(z.startsWith("USER#")),
+  PK: z.templateLiteral(["USER#", aliasSchema]),
   SK: z.templateLiteral([
     "FEED#",
     z.int().check(z.nonnegative()),
