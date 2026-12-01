@@ -9,6 +9,8 @@ import type { APIGatewayProxyHandlerV2, APIGatewayProxyResultV2 } from "aws-lamb
 import UserService from "../../services/UserService";
 import { UserDAO } from "../../dao/UserDAO";
 import { handleError } from "../../utils/handleError";
+import { ImageService } from "../../services/ImageService";
+import { ImageDAO } from "../../dao/ImageDAO";
 
 export const handler: APIGatewayProxyHandlerV2<AuthResponse | ErrorResponse> = async (
   event: APIGatewayProxyEventV2
@@ -29,7 +31,7 @@ export const handler: APIGatewayProxyHandlerV2<AuthResponse | ErrorResponse> = a
   const { alias, password } = bodyResult.data;
 
   try {
-    const userService = new UserService(new UserDAO());
+    const userService = new UserService(new UserDAO(), new ImageService(new ImageDAO()));
 
     const [user, authToken] = await userService.login(alias, password);
 

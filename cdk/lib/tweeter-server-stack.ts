@@ -4,6 +4,7 @@ import * as path from "path";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import { Architecture, Runtime } from "aws-cdk-lib/aws-lambda";
 import * as apigateway from "aws-cdk-lib/aws-apigatewayv2";
+import * as s3 from "aws-cdk-lib/aws-s3";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import {
   HttpLambdaAuthorizer,
@@ -35,7 +36,32 @@ export class TweeterServerStack extends cdk.Stack {
       readCapacity: 25
     });
 
+    const imageBucket = new s3.Bucket(this, "ImageBucket", {
+      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+      encryption: s3.BucketEncryption.S3_MANAGED,
+      enforceSSL: true,
+
+      cors: [
+        {
+          allowedOrigins: ["http://localhost:5173"],
+          allowedMethods: [s3.HttpMethods.POST],
+          allowedHeaders: ["*"],
+          maxAge: 300
+        }
+      ],
+
+      lifecycleRules: [
+        {
+          prefix: "temp/profile-images/",
+          expiration: cdk.Duration.days(1)
+        }
+      ]
+    });
+
     const projectRoot = props?.projectRoot;
+    const imageEnvironment = {
+      IMAGE_BUCKET_NAME: imageBucket.bucketName
+    };
 
     const getProfileLambda = new NodejsFunction(this, "ProfileLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -44,7 +70,8 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64,
       environment: {
-        TABLE_ARN: table.tableArn
+        TABLE_ARN: table.tableArn,
+        ...imageEnvironment
       }
     });
 
@@ -57,7 +84,8 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64,
       environment: {
-        TABLE_ARN: table.tableArn
+        TABLE_ARN: table.tableArn,
+        ...imageEnvironment
       }
     });
 
@@ -70,7 +98,8 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64,
       environment: {
-        TABLE_ARN: table.tableArn
+        TABLE_ARN: table.tableArn,
+        ...imageEnvironment
       }
     });
 
@@ -125,7 +154,8 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64,
       environment: {
-        TABLE_ARN: table.tableArn
+        TABLE_ARN: table.tableArn,
+        ...imageEnvironment
       }
     });
 
@@ -138,7 +168,8 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64,
       environment: {
-        TABLE_ARN: table.tableArn
+        TABLE_ARN: table.tableArn,
+        ...imageEnvironment
       }
     });
 
@@ -164,7 +195,8 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64,
       environment: {
-        TABLE_ARN: table.tableArn
+        TABLE_ARN: table.tableArn,
+        ...imageEnvironment
       }
     });
 
@@ -177,7 +209,8 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64,
       environment: {
-        TABLE_ARN: table.tableArn
+        TABLE_ARN: table.tableArn,
+        ...imageEnvironment
       }
     });
 
@@ -190,11 +223,25 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64,
       environment: {
-        TABLE_ARN: table.tableArn
+        TABLE_ARN: table.tableArn,
+        ...imageEnvironment
       }
     });
 
     table.grantReadWriteData(registerLambda);
+    imageBucket.grantRead(registerLambda, "temp/profile-images/*");
+    imageBucket.grantPut(registerLambda, "profiles/*");
+
+    const uploadImageLambda = new NodejsFunction(this, "UploadImageLambda", {
+      runtime: Runtime.NODEJS_LATEST,
+      entry: path.join(__dirname, "../../tweeter-server/src/handlers/images/uploadImage.ts"),
+      handler: "handler",
+      projectRoot,
+      architecture: Architecture.ARM_64,
+      environment: imageEnvironment
+    });
+
+    imageBucket.grantPut(uploadImageLambda, "temp/profile-images/*");
 
     const authorizerLambda = new NodejsFunction(this, "AuthorizerLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -313,6 +360,11 @@ export class TweeterServerStack extends cdk.Stack {
       methods: [apigateway.HttpMethod.POST],
       integration: new HttpLambdaIntegration("LogoutLambdaIntegration", logoutLambda)
     });
-    // POST /uploads/profile-image
+    // POST /images/upload
+    const uploadImageRoute = httpApi.addRoutes({
+      path: "/images/upload",
+      methods: [apigateway.HttpMethod.POST],
+      integration: new HttpLambdaIntegration("UploadImageLambdaIntegration", uploadImageLambda)
+    });
   }
 }

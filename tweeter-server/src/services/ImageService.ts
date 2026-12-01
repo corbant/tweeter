@@ -23,7 +23,15 @@ export class ImageService {
       throw new ValidationError("Invalid image size");
     }
 
-    const key = `temp/profile-images/${randomUUID()}`;
+    const extension = Object.entries(IMAGE_TYPES).find(
+      ([, supportedContentType]) => supportedContentType === contentType
+    )?.[0];
+
+    if (!extension) {
+      throw new ValidationError("Invalid image content type");
+    }
+
+    const key = `temp/profile-images/${randomUUID()}.${extension}`;
 
     const upload = await this.imageDao.createPresignedUpload(key, contentType, MAX_IMAGE_SIZE);
 

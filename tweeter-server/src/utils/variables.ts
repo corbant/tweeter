@@ -12,5 +12,12 @@ export const Variables = {
       throw new Error("IMAGE_BUCKET_NAME env variable not configured");
     }
     return bucketName;
+  },
+  getAwsRegion: () => {
+    const region = process.env.AWS_REGION;
+    if (!region) {
+      throw new Error("AWS_REGION env variable not configured");
+    }
+    return region;
   }
 };

@@ -8,10 +8,6 @@ Tweeter
 
 Server integration and client-server testing milestone
 
-## Date
-
-2026-11-18
-
 ## AI Assistance
 
 GitHub Copilot was used as an AI coding assistant during this milestone. It provided both code edits and technical guidance. The sections below distinguish those activities.
@@ -39,6 +35,10 @@ Copilot directly edited or created the following files during the session:
 - Created:
   - [ServerFacade.integration.test.ts](./tweeter-web/test/lib/ServerFacade.integration.test.ts)
   - [StatusService.integration.test.ts](./tweeter-web/test/presenter/StatusService.integration.test.ts)
+- Updated [tweeter-server-stack.ts](./cdk/lib/tweeter-server-stack.ts) to configure the image bucket, upload route, Lambda environment, and scoped S3 permissions.
+- Updated [ImageDAO.ts](./tweeter-server/src/dao/ImageDAO.ts), [ImageService.ts](./tweeter-server/src/services/ImageService.ts), and [uploadImage.ts](./tweeter-server/src/handlers/images/uploadImage.ts) for default AWS region resolution, image-key extensions, and awaiting upload URL creation.
+- Updated [UserService.ts](./tweeter-server/src/services/UserService.ts) and its auth/profile handlers to provide the image service where required.
+- Updated [image.ts](./tweeter-server/src/utils/image.ts) and [variables.ts](./tweeter-server/src/utils/variables.ts) to build image URLs using the configured bucket name and `AWS_REGION`.
 
 Several edits were later changed or reversed by the student or corrected based on later requirements.
 
@@ -62,6 +62,9 @@ Copilot provided the following guidance but did not necessarily edit the corresp
 - Explained Jest/jsdom `fetch` needs and helped configure `isomorphic-fetch`.
 - Discussed Jest compatibility with `import.meta.env`, dotenv loading, constructor injection, and mocking options.
 - Explained the benefits and drawbacks of a window-based environment variable and recommended against it.
+- Reviewed recent authorizer changes and identified that unexpected token-verification errors were being converted into unauthorized responses.
+- Discussed S3 permissions and Lambda environment configuration, including the distinction between Lambda IAM permissions and browser access to objects in a private bucket.
+- Discussed dependency injection for image handling and the AWS SDK's default region provider.
 
 ## Human Contributions
 
@@ -82,5 +85,6 @@ At different points, Copilot ran or discussed:
 - CDK build and synthesis.
 - Jest integration tests.
 - AWS CDK and API Gateway CLI operations.
+- Server TypeScript check, CDK build, and CDK synthesis for the image-upload integration; these checks passed at the time they were run.
 
 Verification is not a guarantee that every change listed above remains in the final project because the student changed the code throughout the milestone.

@@ -33,7 +33,7 @@ export const handler: APIGatewayProxyHandlerV2<ImageUploadResponse | ErrorRespon
 
   try {
     const imageService = new ImageService(new ImageDAO());
-    const result = imageService.createUpload(contentType, fileSize);
+    const result = await imageService.createUpload(contentType, fileSize);
     const response = imageUploadResponseSchema.parse(result);
     return {
       statusCode: 200,

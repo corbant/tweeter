@@ -12,7 +12,7 @@ export class ImageDAO {
   private readonly s3: S3Client;
   private readonly bucketName: string;
   constructor() {
-    this.s3 = new S3Client();
+    this.s3 = new S3Client({});
     this.bucketName = Variables.getImageBucketName();
   }
 
