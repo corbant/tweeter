@@ -31,6 +31,7 @@ export const verifyToken = async (token: string) => {
     if (error instanceof errors.JOSEError) {
       throw new UnauthorizedError();
     }
+    throw error;
   }
 };
 
