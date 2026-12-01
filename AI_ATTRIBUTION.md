@@ -4,13 +4,9 @@
 
 Tweeter
 
-## Milestone
-
-Server integration and client-server testing milestone
-
 ## AI Assistance
 
-GitHub Copilot was used as an AI coding assistant during this milestone. It provided both code edits and technical guidance. The sections below distinguish those activities.
+GitHub Copilot was used as an AI coding assistant. It provided both code edits and technical guidance. The sections below distinguish those activities.
 
 ## Code Directly Edited by AI
 
@@ -88,3 +84,18 @@ At different points, Copilot ran or discussed:
 - Server TypeScript check, CDK build, and CDK synthesis for the image-upload integration; these checks passed at the time they were run.
 
 Verification is not a guarantee that every change listed above remains in the final project because the student changed the code throughout the milestone.
+
+## ChatGPT Guidance and Discussion
+
+ChatGPT discussed design choices and provided examples. This was guidance only; ChatGPT did not directly edit project files. The student decided what to apply and made any resulting code changes.
+
+Topics included:
+
+- **Authentication:** JWTs in cookies or `localStorage`, cross-origin behavior, `jose`, `bcryptjs`, and SSM.
+- **Data design:** DynamoDB single-table keys and entities, DAOs, domain models, and response DTOs.
+- **Validation and services:** Zod Mini, request parsing, service responsibilities, and error handling.
+- **Pagination and relationships:** Limits, opaque cursors, follow records, and atomic DynamoDB transactions.
+- **Feeds:** Fan-out-on-write and `BatchGetItem` reads.
+- **Images and AWS:** Presigned POST uploads, image validation and finalization, CDK bucket setup, separate API/S3 CORS, and scoped IAM permissions.
+
+Examples and recommendations were not necessarily implemented.
