@@ -12,4 +12,4 @@ export const followeeEntitySchema = z.object({
 });
 
 export type FollowerEntity = z.infer<typeof followerEntitySchema>;
-export type FOlloweeEntity = z.infer<typeof followeeEntitySchema>;
+export type FolloweeEntity = z.infer<typeof followeeEntitySchema>;

@@ -9,9 +9,9 @@ export const Keys = {
     SK: `STATUS#${timestamp}`
   }),
 
-  following: (follower: string, followee: string) => ({
+  followee: (follower: string, followee: string) => ({
     PK: `USER#${follower}`,
-    SK: `FOLLOWING#${followee}`
+    SK: `FOLLOWEE#${followee}`
   }),
 
   follower: (followee: string, follower: string) => ({
@@ -29,7 +29,7 @@ export const PartitionKeyPrefix = "USER#";
 
 export const SortKeyPrefixes = {
   status: "STATUS#",
-  following: "FOLLOWING#",
+  followee: "FOLLOWEE#",
   follower: "FOLLOWER#",
   feed: "FEED#"
 } as const;

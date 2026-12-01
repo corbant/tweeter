@@ -1,38 +1,78 @@
 import { FakeData, UserSummaryData } from "tweeter-shared";
+import { FollowDAO } from "../dao/FollowDAO";
+import { UserDAO } from "../dao/UserDAO";
+import { getImageUrl } from "../utils/image";
 
 class FollowService {
+  private readonly followDao: FollowDAO;
+  private readonly userDao: UserDAO;
+
+  constructor(followDao: FollowDAO, userDao: UserDAO) {
+    this.followDao = followDao;
+    this.userDao = userDao;
+  }
+
   public async loadMoreFollowers(
     userAlias: string,
     limit: number,
-    cursor: string | null
+    cursor?: string
   ): Promise<[UserSummaryData[], string | null]> {
-    return this.getFakeData(userAlias, limit, cursor);
+    const { items: followers, nextCursor } = await this.followDao.getFollowers(
+      userAlias,
+      limit,
+      cursor
+    );
+
+    const users = await this.userDao.getUsers(followers);
+
+    return [
+      users.map((user) => {
+        const imageUrl = getImageUrl(user.imageKey);
+        return {
+          alias: user.alias,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          imageUrl
+        };
+      }),
+      nextCursor ?? null
+    ];
   }
   public async loadMoreFollowees(
     userAlias: string,
     limit: number,
-    cursor: string | null
+    cursor?: string
   ): Promise<[UserSummaryData[], string | null]> {
-    return this.getFakeData(userAlias, limit, cursor);
+    const { items: followees, nextCursor } = await this.followDao.getFollowees(
+      userAlias,
+      limit,
+      cursor
+    );
+
+    const users = await this.userDao.getUsers(followees);
+
+    return [
+      users.map((user) => {
+        const imageUrl = getImageUrl(user.imageKey);
+        return {
+          alias: user.alias,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          imageUrl
+        };
+      }),
+      nextCursor ?? null
+    ];
   }
   public async getIsFollower(userAlias: string, otherUserAlias: string): Promise<boolean> {
-    return FakeData.instance.isFollower();
+    const isFollower = await this.followDao.isFollowing(userAlias, otherUserAlias);
+    return isFollower;
   }
-  public async follow(token: string, userAlias: string): Promise<void> {
-    return new Promise((f) => setTimeout(f, 2000));
+  public async follow(userAlias: string, otherUserAlias: string): Promise<void> {
+    await this.followDao.follow(userAlias, otherUserAlias);
   }
-  public async unfollow(token: string, userAlias: string): Promise<void> {
-    return new Promise((f) => setTimeout(f, 2000));
-  }
-
-  private async getFakeData(
-    userAlias: string,
-    limit: number,
-    cursor: string | null
-  ): Promise<[UserSummaryData[], string | null]> {
-    const [items, nextCursor] = FakeData.instance.getPageOfUsers(cursor, limit, userAlias);
-    const data = items.map((user) => user.toJSON());
-    return [data, nextCursor];
+  public async unfollow(userAlias: string, otherUserAlias: string): Promise<void> {
+    await this.followDao.unfollow(userAlias, otherUserAlias);
   }
 }
 
