@@ -1,7 +1,7 @@
 import { userEntitySchema } from "../db/schemas/user";
 import { dynamo } from "../db/client";
 import { BatchGetCommand, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
-import { User, UserCredentials } from "../models/user";
+import { User } from "../models/user";
 import { Keys, PartitionKeyPrefix } from "../db/keys";
 
 export class UserDAO {
@@ -45,7 +45,8 @@ export class UserDAO {
       lastName,
       imageKey,
       followerCount,
-      followeeCount
+      followeeCount,
+      passwordHash
     };
   }
 
@@ -71,7 +72,8 @@ export class UserDAO {
       lastName: entity.lastName,
       imageKey: entity.imageKey,
       followerCount: entity.followerCount,
-      followeeCount: entity.followeeCount
+      followeeCount: entity.followeeCount,
+      passwordHash: entity.passwordHash
     };
   }
 
@@ -104,27 +106,5 @@ export class UserDAO {
         imageKey: entity.imageKey
       };
     });
-  }
-
-  public async getUserCredentials(alias: string): Promise<UserCredentials | null> {
-    const result = await dynamo.send(
-      new GetCommand({
-        TableName: this.tableArn,
-        Key: {
-          ...Keys.user(alias)
-        }
-      })
-    );
-
-    if (result.Item) {
-      return null;
-    }
-
-    const entity = userEntitySchema.parse(result.Item);
-
-    return {
-      alias,
-      passwordHash: entity.passwordHash
-    };
   }
 }

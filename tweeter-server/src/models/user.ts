@@ -5,9 +5,5 @@ export interface User {
   imageKey: string;
   followerCount: number;
   followeeCount: number;
-}
-
-export interface UserCredentials {
-  alias: string;
   passwordHash: string;
 }

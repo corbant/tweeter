@@ -6,12 +6,36 @@ import { getImageUrl } from "../utils/image";
 
 class UserService {
   private userDao: UserDAO;
+
   constructor(userDao: UserDAO) {
     this.userDao = userDao;
   }
+
   public async login(alias: string, password: string): Promise<[UserProfileData, AuthTokenData]> {
-    return [FakeData.instance.fakeUsers[0].toJSON(), alias];
+    const user = await this.userDao.getUser(alias);
+    if (!user) {
+      throw new Error(`User ${alias} doesn't exist`);
+    }
+
+    const passwordCorrect = await bcrypt.compare(password, user.passwordHash);
+    if (!passwordCorrect) {
+      throw new Error(`Password incorrect`);
+    }
+    const authToken = await createToken(user.alias);
+    const imageUrl = getImageUrl(user.imageKey);
+    return [
+      {
+        alias: user.alias,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        imageUrl,
+        followerCount: user.followerCount,
+        followeeCount: user.followeeCount
+      },
+      authToken
+    ];
   }
+
   public async register(
     firstName: string,
     lastName: string,
@@ -41,12 +65,25 @@ class UserService {
       authToken
     ];
   }
+
   public async logout(): Promise<void> {
     await new Promise((res) => setTimeout(res, 1000));
   }
+
   public async getUserByAlias(alias: string): Promise<UserProfileData | null> {
-    const user = FakeData.instance.findUserByAlias(alias);
-    return user ? user.toJSON() : null;
+    const user = await this.userDao.getUser(alias);
+    if (!user) {
+      return null;
+    }
+    const imageUrl = getImageUrl(user.imageKey);
+    return {
+      alias: user.alias,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      imageUrl,
+      followerCount: user.followerCount,
+      followeeCount: user.followeeCount
+    };
   }
 }
 
