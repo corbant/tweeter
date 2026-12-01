@@ -4,6 +4,7 @@ import { KeyParsers, KeyPrefixes, Keys } from "../db/keys";
 import { feedEntitySchema, statusEntitySchema } from "../db/schemas/status";
 import { Status } from "../models/status";
 import { PagedResult } from "../models/paging";
+import { decodeCursor, encodeCursor } from "../db/pagination";
 
 export class StatusDAO {
   private tableArn: string;
@@ -43,9 +44,7 @@ export class StatusDAO {
     limit: number,
     cursor?: string
   ): Promise<PagedResult<Status> | null> {
-    const exclusiveStartKey = cursor
-      ? JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"))
-      : undefined;
+    const exclusiveStartKey = decodeCursor(cursor);
 
     const result = await dynamo.send(
       new QueryCommand({
@@ -75,9 +74,7 @@ export class StatusDAO {
       };
     });
 
-    const nextCursor = result.LastEvaluatedKey
-      ? Buffer.from(JSON.stringify(result.LastEvaluatedKey)).toString("base64url")
-      : undefined;
+    const nextCursor = encodeCursor(result.LastEvaluatedKey);
 
     return {
       items: statuses,
@@ -90,9 +87,7 @@ export class StatusDAO {
     limit: number,
     cursor?: string
   ): Promise<PagedResult<Status> | null> {
-    const exclusiveStartKey = cursor
-      ? JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"))
-      : undefined;
+    const exclusiveStartKey = decodeCursor(cursor);
 
     const result = await dynamo.send(
       new QueryCommand({
@@ -122,9 +117,7 @@ export class StatusDAO {
       };
     });
 
-    const nextCursor = result.LastEvaluatedKey
-      ? Buffer.from(JSON.stringify(result.LastEvaluatedKey)).toString("base64url")
-      : undefined;
+    const nextCursor = encodeCursor(result.LastEvaluatedKey);
 
     return {
       items: statuses,
