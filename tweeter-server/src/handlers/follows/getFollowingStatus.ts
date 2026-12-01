@@ -9,6 +9,7 @@ import type {
 } from "aws-lambda";
 import FollowService from "../../services/FollowService";
 import { handleError } from "../../utils/handleError";
+import { ValidationError } from "../../errors/ValidationError";
 import { FollowDAO } from "../../dao/FollowDAO";
 import { UserDAO } from "../../dao/UserDAO";
 
@@ -22,13 +23,9 @@ export const handler: APIGatewayProxyHandlerV2WithLambdaAuthorizer<AuthorizerCon
   const pathResult = userAliasParamsSchema.safeParse(event.pathParameters);
 
   if (!pathResult.success) {
-    return {
-      statusCode: 400,
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ error: "Invalid body", issues: pathResult.error?.issues })
-    };
+    return handleError(
+      new ValidationError("Invalid path parameters", pathResult.error.issues)
+    );
   }
 
   const alias = event.requestContext.authorizer.lambda.alias;

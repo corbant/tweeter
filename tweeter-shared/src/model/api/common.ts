@@ -12,7 +12,9 @@ export const paginationSchema = z.object({
 });
 
 export const errorResponseSchema = z.object({
-  error: z.string()
+  code: z.string(),
+  message: z.string(),
+  issues: z.optional(z.array(z.unknown()))
 });
 
 export const pagedResponseSchema = z.object({

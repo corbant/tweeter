@@ -9,28 +9,24 @@ import type { APIGatewayProxyHandlerV2, APIGatewayProxyResultV2 } from "aws-lamb
 import UserService from "../../services/UserService";
 import { UserDAO } from "../../dao/UserDAO";
 import { handleError } from "../../utils/handleError";
+import { ValidationError } from "../../errors/ValidationError";
+import { parseJsonBody } from "../../utils/parseJsonBody";
 import { ImageService } from "../../services/ImageService";
 import { ImageDAO } from "../../dao/ImageDAO";
 
 export const handler: APIGatewayProxyHandlerV2<AuthResponse | ErrorResponse> = async (
   event: APIGatewayProxyEventV2
 ): Promise<APIGatewayProxyResultV2<AuthResponse | ErrorResponse>> => {
-  const body = JSON.parse(event.body ?? "");
-  const bodyResult = loginRequestSchema.safeParse(body);
-
-  if (!bodyResult.success) {
-    return {
-      statusCode: 400,
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ error: "Invalid body", issues: bodyResult.error?.issues })
-    };
-  }
-
-  const { alias, password } = bodyResult.data;
-
   try {
+    const body = parseJsonBody(event.body);
+    const bodyResult = loginRequestSchema.safeParse(body);
+
+    if (!bodyResult.success) {
+      throw new ValidationError("Invalid body", bodyResult.error.issues);
+    }
+
+    const { alias, password } = bodyResult.data;
+
     const userService = new UserService(new UserDAO(), new ImageService(new ImageDAO()));
 
     const [user, authToken] = await userService.login(alias, password);

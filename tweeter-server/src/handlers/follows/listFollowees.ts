@@ -10,6 +10,7 @@ import type { APIGatewayProxyHandlerV2, APIGatewayProxyResultV2 } from "aws-lamb
 import { paginationSchema } from "tweeter-shared/dist/model/api/common";
 import { DEFAULT_LIST_LIMIT } from "../common";
 import { handleError } from "../../utils/handleError";
+import { ValidationError } from "../../errors/ValidationError";
 import { FollowDAO } from "../../dao/FollowDAO";
 import { UserDAO } from "../../dao/UserDAO";
 
@@ -19,28 +20,15 @@ export const handler: APIGatewayProxyHandlerV2<FollowListResponse | ErrorRespons
   const pathResult = userAliasParamsSchema.safeParse(event.pathParameters);
 
   if (!pathResult.success) {
-    return {
-      statusCode: 400,
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ error: "Invalid path parameters", issues: pathResult.error?.issues })
-    };
+    return handleError(new ValidationError("Invalid path parameters", pathResult.error.issues));
   }
 
   const queryResult = paginationSchema.safeParse(event.queryStringParameters);
 
   if (!queryResult.success) {
-    return {
-      statusCode: 400,
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        error: "Invalid query parameters",
-        issues: queryResult.error.issues
-      })
-    };
+    return handleError(
+      new ValidationError("Invalid query parameters", queryResult.error.issues)
+    );
   }
 
   const { alias } = pathResult.data;

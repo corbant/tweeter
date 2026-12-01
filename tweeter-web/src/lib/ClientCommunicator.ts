@@ -1,4 +1,4 @@
-import { ErrorResponse } from "tweeter-shared";
+import { errorResponseSchema } from "tweeter-shared";
 import { AuthStorage } from "./AuthStorage";
 
 export class ClientCommunicator {
@@ -41,12 +41,7 @@ export class ClientCommunicator {
     const responseText = await resp.text();
 
     if (!resp.ok) {
-      if (!responseText) {
-        throw new Error(`Request failed with status ${resp.status}`);
-      }
-
-      const error = JSON.parse(responseText) as ErrorResponse;
-      throw new Error(error.error);
+      throw new Error(this.getErrorMessage(responseText, resp.status, resp.statusText));
     }
 
     if (!responseText) {
@@ -54,6 +49,39 @@ export class ClientCommunicator {
     }
 
     return JSON.parse(responseText) as RES;
+  }
+
+  private getErrorMessage(responseText: string, status: number, statusText: string): string {
+    const fallbackMessage = `Request failed with status ${status}${
+      statusText ? ` ${statusText}` : ""
+    }`;
+    const trimmedResponseText = responseText.trim();
+
+    if (!trimmedResponseText) {
+      return fallbackMessage;
+    }
+
+    let responseBody: unknown;
+    try {
+      responseBody = JSON.parse(responseText);
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        return trimmedResponseText;
+      }
+      throw error;
+    }
+
+    if (typeof responseBody === "string" && responseBody.trim()) {
+      return responseBody;
+    }
+
+    const parsedError = errorResponseSchema.safeParse(responseBody);
+    if (parsedError.success) {
+      const errorMessage = parsedError.data.message;
+      return errorMessage.trim() ? errorMessage : fallbackMessage;
+    }
+
+    return fallbackMessage;
   }
 
   private getUrl(endpoint: string): string {
