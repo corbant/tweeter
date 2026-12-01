@@ -16,6 +16,7 @@ import {
 import { Duration } from "aws-cdk-lib/core";
 import { HttpNoneAuthorizer } from "aws-cdk-lib/aws-apigatewayv2";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
+import * as ssm from "aws-cdk-lib/aws-ssm";
 
 interface Props extends cdk.StackProps {
   projectRoot?: string;
@@ -38,6 +39,11 @@ export class TweeterServerStack extends cdk.Stack {
       writeCapacity: 25,
       readCapacity: 25,
       stream: dynamodb.StreamViewType.NEW_IMAGE
+    });
+
+    new cdk.CfnOutput(this, "TweeterTableArn", {
+      value: table.tableArn,
+      description: "DynamoDB table ARN for administrative scripts"
     });
 
     const imageBucket = new s3.Bucket(this, "ImageBucket", {
@@ -76,6 +82,31 @@ export class TweeterServerStack extends cdk.Stack {
     );
 
     const projectRoot = props?.projectRoot;
+    const jwtSecretParameterName = "/tweeter/jwt-secret";
+    const jwtSecretParameter = ssm.StringParameter.fromStringParameterName(
+      this,
+      "JwtSecretParameter",
+      jwtSecretParameterName
+    );
+    const jwtEnvironment = {
+      JWT_SECRET_PARAM: jwtSecretParameterName
+    };
+    const grantJwtSecretAccess = (fn: NodejsFunction) => {
+      jwtSecretParameter.grantRead(fn);
+      fn.addToRolePolicy(
+        new iam.PolicyStatement({
+          actions: ["kms:Decrypt"],
+          resources: ["*"],
+          conditions: {
+            StringEquals: {
+              "kms:ViaService": `ssm.${this.region}.${this.urlSuffix}`,
+              "kms:EncryptionContext:PARAMETER_ARN": `arn:${this.partition}:ssm:${this.region}:${this.account}:parameter${jwtSecretParameterName}`
+            }
+          }
+        })
+      );
+    };
+
     const imageEnvironment = {
       IMAGE_BUCKET_NAME: imageBucket.bucketName
     };
@@ -215,11 +246,13 @@ export class TweeterServerStack extends cdk.Stack {
       architecture: Architecture.ARM_64,
       environment: {
         TABLE_ARN: table.tableArn,
-        ...imageEnvironment
+        ...imageEnvironment,
+        ...jwtEnvironment
       }
     });
 
     table.grantReadData(loginLambda);
+    grantJwtSecretAccess(loginLambda);
 
     const logoutLambda = new NodejsFunction(this, "LogoutLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -241,13 +274,15 @@ export class TweeterServerStack extends cdk.Stack {
       architecture: Architecture.ARM_64,
       environment: {
         TABLE_ARN: table.tableArn,
-        ...imageEnvironment
+        ...imageEnvironment,
+        ...jwtEnvironment
       }
     });
 
     table.grantWriteData(registerLambda);
     imageBucket.grantRead(registerLambda, "temp/profile-images/*");
     imageBucket.grantPut(registerLambda, "profiles/*");
+    grantJwtSecretAccess(registerLambda);
 
     const uploadImageLambda = new NodejsFunction(this, "UploadImageLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -299,8 +334,10 @@ export class TweeterServerStack extends cdk.Stack {
       entry: path.join(__dirname, "../../tweeter-server/src/handlers/auth/authorizer.ts"),
       handler: "handler",
       projectRoot,
-      architecture: Architecture.ARM_64
+      architecture: Architecture.ARM_64,
+      environment: jwtEnvironment
     });
+    grantJwtSecretAccess(authorizerLambda);
 
     const authorizer = new HttpLambdaAuthorizer("ApiAuthorizer", authorizerLambda, {
       responseTypes: [HttpLambdaResponseType.SIMPLE],

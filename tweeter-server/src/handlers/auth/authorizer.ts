@@ -29,6 +29,8 @@ export const handler: APIGatewayRequestSimpleAuthorizerHandlerV2WithContext<
     if (error instanceof UnauthorizedError) {
       return unauthorizedResponse;
     }
+
+    throw error;
   }
 
   if (!alias) {

@@ -4,6 +4,7 @@ import { UnauthorizedError } from "../errors/UnauthorizedError";
 
 const issuer = "tweeter-server";
 const audience = "tweeter-web";
+const JWT_SECRET_CACHE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
 export const createToken = async (userId: string) => {
   const secret = await getJwtSecret();
@@ -39,7 +40,10 @@ const getJwtSecret = async () => {
   if (!process.env.JWT_SECRET_PARAM) {
     throw new Error("JWT_SECRET is not configured");
   }
-  const param = await getParameter(process.env.JWT_SECRET_PARAM);
+  const param = await getParameter(process.env.JWT_SECRET_PARAM, {
+    maxAge: JWT_SECRET_CACHE_MAX_AGE_SECONDS,
+    decrypt: true
+  });
   if (!param) {
     throw new Error("Secret is missing");
   }
