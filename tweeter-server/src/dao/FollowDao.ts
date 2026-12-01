@@ -1,12 +1,18 @@
-import { GetCommand, QueryCommand, TransactWriteCommand } from "@aws-sdk/lib-dynamodb";
+import {
+  GetCommand,
+  QueryCommand,
+  TransactWriteCommand
+} from "@aws-sdk/lib-dynamodb";
 import { dynamo } from "../db/client";
 import { followeeEntitySchema, followerEntitySchema } from "../db/schemas/follow";
 import { Keys, SortKeyPrefixes } from "../db/keys";
 import { decodeCursor, encodeCursor } from "../db/pagination";
 import { PagedResult } from "../models/paging";
 import { Variables } from "../utils/variables";
+import { TransactionCanceledException } from "@aws-sdk/client-dynamodb";
+import type { IFollowDAO } from "./interfaces";
 
-export class FollowDAO {
+export class FollowDAO implements IFollowDAO {
   private readonly tableArn: string;
 
   constructor() {
@@ -22,24 +28,55 @@ export class FollowDAO {
       ...Keys.followee(follower, followee)
     });
 
-    await dynamo.send(
-      new TransactWriteCommand({
-        TransactItems: [
-          {
-            Put: {
-              TableName: this.tableArn,
-              Item: followerEntity
+    try {
+      await dynamo.send(
+        new TransactWriteCommand({
+          TransactItems: [
+            {
+              Put: {
+                TableName: this.tableArn,
+                Item: followerEntity,
+                ConditionExpression: "attribute_not_exists(PK)"
+              }
+            },
+            {
+              Put: {
+                TableName: this.tableArn,
+                Item: followeeEntity,
+                ConditionExpression: "attribute_not_exists(PK)"
+              }
+            },
+            {
+              Update: {
+                TableName: this.tableArn,
+                Key: Keys.user(follower),
+                UpdateExpression: "ADD followeeCount :one",
+                ConditionExpression: "attribute_exists(PK)",
+                ExpressionAttributeValues: { ":one": 1 }
+              }
+            },
+            {
+              Update: {
+                TableName: this.tableArn,
+                Key: Keys.user(followee),
+                UpdateExpression: "ADD followerCount :one",
+                ConditionExpression: "attribute_exists(PK)",
+                ExpressionAttributeValues: { ":one": 1 }
+              }
             }
-          },
-          {
-            Put: {
-              TableName: this.tableArn,
-              Item: followeeEntity
-            }
-          }
-        ]
-      })
-    );
+          ]
+        })
+      );
+    } catch (error) {
+      if (
+        error instanceof TransactionCanceledException &&
+        (await this.isFollowing(follower, followee))
+      ) {
+        return;
+      }
+
+      throw error;
+    }
   }
 
   public async unfollow(follower: string, followee: string): Promise<void> {
@@ -51,24 +88,55 @@ export class FollowDAO {
       ...Keys.followee(follower, followee)
     });
 
-    await dynamo.send(
-      new TransactWriteCommand({
-        TransactItems: [
-          {
-            Delete: {
-              TableName: this.tableArn,
-              Key: followerEntity
+    try {
+      await dynamo.send(
+        new TransactWriteCommand({
+          TransactItems: [
+            {
+              Delete: {
+                TableName: this.tableArn,
+                Key: followerEntity,
+                ConditionExpression: "attribute_exists(PK)"
+              }
+            },
+            {
+              Delete: {
+                TableName: this.tableArn,
+                Key: followeeEntity,
+                ConditionExpression: "attribute_exists(PK)"
+              }
+            },
+            {
+              Update: {
+                TableName: this.tableArn,
+                Key: Keys.user(follower),
+                UpdateExpression: "ADD followeeCount :negativeOne",
+                ConditionExpression: "attribute_exists(PK) AND followeeCount >= :one",
+                ExpressionAttributeValues: { ":negativeOne": -1, ":one": 1 }
+              }
+            },
+            {
+              Update: {
+                TableName: this.tableArn,
+                Key: Keys.user(followee),
+                UpdateExpression: "ADD followerCount :negativeOne",
+                ConditionExpression: "attribute_exists(PK) AND followerCount >= :one",
+                ExpressionAttributeValues: { ":negativeOne": -1, ":one": 1 }
+              }
             }
-          },
-          {
-            Delete: {
-              TableName: this.tableArn,
-              Key: followeeEntity
-            }
-          }
-        ]
-      })
-    );
+          ]
+        })
+      );
+    } catch (error) {
+      if (
+        error instanceof TransactionCanceledException &&
+        !(await this.isFollowing(follower, followee))
+      ) {
+        return;
+      }
+
+      throw error;
+    }
   }
 
   public async getFollowers(

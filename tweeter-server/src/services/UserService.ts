@@ -1,17 +1,17 @@
 import { AuthTokenData, UserProfileData } from "tweeter-shared";
 import bcrypt from "bcryptjs";
 import { createToken } from "../utils/jwt";
-import { UserDAO } from "../dao/UserDAO";
+import type { IUserDAO } from "../dao/interfaces";
 import { getImageUrl } from "../utils/image";
 import { InvalidCredentialsError } from "../errors/InvalidCredentialsError";
 import { NotFoundError } from "../errors/NotFoundError";
 import { ImageService } from "./ImageService";
 
 class UserService {
-  private readonly userDao: UserDAO;
+  private readonly userDao: IUserDAO;
   private readonly imageService: ImageService;
 
-  constructor(userDao: UserDAO, imageService: ImageService) {
+  constructor(userDao: IUserDAO, imageService: ImageService) {
     this.userDao = userDao;
     this.imageService = imageService;
   }
@@ -76,10 +76,6 @@ class UserService {
       },
       authToken
     ];
-  }
-
-  public async logout(): Promise<void> {
-    await new Promise((res) => setTimeout(res, 500));
   }
 
   public async getUserByAlias(alias: string): Promise<UserProfileData> {

@@ -1,14 +1,13 @@
 import { UserSummaryData } from "tweeter-shared";
-import { FollowDAO } from "../dao/FollowDAO";
-import { UserDAO } from "../dao/UserDAO";
+import type { IFollowDAO, IUserDAO } from "../dao/interfaces";
 import { getImageUrl } from "../utils/image";
 import { ValidationError } from "../errors/ValidationError";
 
 class FollowService {
-  private readonly followDao: FollowDAO;
-  private readonly userDao: UserDAO;
+  private readonly followDao: IFollowDAO;
+  private readonly userDao: IUserDAO;
 
-  constructor(followDao: FollowDAO, userDao: UserDAO) {
+  constructor(followDao: IFollowDAO, userDao: IUserDAO) {
     this.followDao = followDao;
     this.userDao = userDao;
   }

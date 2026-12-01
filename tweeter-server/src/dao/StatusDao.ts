@@ -1,4 +1,9 @@
-import { BatchWriteCommand, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import {
+  BatchWriteCommand,
+  PutCommand,
+  QueryCommand,
+  type BatchWriteCommandInput
+} from "@aws-sdk/lib-dynamodb";
 import { dynamo } from "../db/client";
 import { SortKeyParsers, SortKeyPrefixes, Keys } from "../db/keys";
 import { feedEntitySchema, statusEntitySchema } from "../db/schemas/status";
@@ -8,8 +13,10 @@ import { decodeCursor, encodeCursor } from "../db/pagination";
 import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
 import { ConflictError } from "../errors/ConflictError";
 import { Variables } from "../utils/variables";
+import { retryUnprocessed } from "./batchRetry";
+import type { IStatusDAO } from "./interfaces";
 
-export class StatusDAO {
+export class StatusDAO implements IStatusDAO {
   private readonly tableArn: string;
 
   constructor() {
@@ -39,6 +46,8 @@ export class StatusDAO {
       if (error instanceof ConditionalCheckFailedException) {
         throw new ConflictError("Status already exists");
       }
+
+      throw error;
     }
 
     return {
@@ -130,23 +139,31 @@ export class StatusDAO {
     for (let i = 0; i < followers.length; i += 25) {
       const batch = followers.slice(i, i + 25);
 
-      await dynamo.send(
-        new BatchWriteCommand({
-          RequestItems: {
-            [this.tableArn]: batch.map((alias) => {
-              const entity = feedEntitySchema.parse({
-                ...Keys.feed(alias, status.timestamp, status.author),
-                content: status.content
-              });
+      const requestItems: NonNullable<BatchWriteCommandInput["RequestItems"]> = {
+        [this.tableArn]: batch.map((alias) => {
+          const entity = feedEntitySchema.parse({
+            ...Keys.feed(alias, status.timestamp, status.author),
+            content: status.content
+          });
 
-              return {
-                PutRequest: {
-                  Item: entity
-                }
-              };
-            })
-          }
+          return {
+            PutRequest: {
+              Item: entity
+            }
+          };
         })
+      };
+
+      await retryUnprocessed(
+        requestItems,
+        (request) => dynamo.send(new BatchWriteCommand({ RequestItems: request })),
+        (response) => {
+          const unprocessedItems = response.UnprocessedItems?.[this.tableArn];
+          return unprocessedItems?.length
+            ? { [this.tableArn]: unprocessedItems }
+            : undefined;
+        },
+        "DynamoDB BatchWrite"
       );
     }
   }

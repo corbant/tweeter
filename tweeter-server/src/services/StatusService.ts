@@ -1,14 +1,13 @@
 import { StatusData } from "tweeter-shared/dist/model/api/statuses";
-import { StatusDAO } from "../dao/StatusDAO";
-import { UserDAO } from "../dao/UserDAO";
+import type { IStatusDAO, IUserDAO } from "../dao/interfaces";
 import { getImageUrl } from "../utils/image";
 import { NotFoundError } from "../errors/NotFoundError";
 
 class StatusService {
-  private readonly statusDao: StatusDAO;
-  private readonly userDao: UserDAO;
+  private readonly statusDao: IStatusDAO;
+  private readonly userDao: IUserDAO;
 
-  constructor(statusDao: StatusDAO, userDao: UserDAO) {
+  constructor(statusDao: IStatusDAO, userDao: IUserDAO) {
     this.statusDao = statusDao;
     this.userDao = userDao;
   }

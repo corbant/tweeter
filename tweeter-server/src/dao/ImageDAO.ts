@@ -7,17 +7,18 @@ import {
 
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 import { Variables } from "../utils/variables";
+import type { IImageDAO } from "./interfaces";
 
-export class ImageDAO {
-  private readonly s3: S3Client;
+const s3 = new S3Client({});
+
+export class ImageDAO implements IImageDAO {
   private readonly bucketName: string;
   constructor() {
-    this.s3 = new S3Client({});
     this.bucketName = Variables.getImageBucketName();
   }
 
   public async createPresignedUpload(key: string, contentType: string, maxSize: number) {
-    return createPresignedPost(this.s3, {
+    return createPresignedPost(s3, {
       Bucket: this.bucketName,
       Key: key,
       Expires: 300,
@@ -32,7 +33,7 @@ export class ImageDAO {
   }
 
   public async getImageMetadata(key: string) {
-    const response = await this.s3.send(
+    const response = await s3.send(
       new HeadObjectCommand({
         Bucket: this.bucketName,
         Key: key
@@ -46,7 +47,7 @@ export class ImageDAO {
   }
 
   public async copyImage(sourceKey: string, destinationKey: string): Promise<void> {
-    await this.s3.send(
+    await s3.send(
       new CopyObjectCommand({
         Bucket: this.bucketName,
         CopySource: `${this.bucketName}/${sourceKey.split("/").map(encodeURIComponent).join("/")}`,
@@ -56,7 +57,7 @@ export class ImageDAO {
   }
 
   public async deleteImage(key: string): Promise<void> {
-    await this.s3.send(
+    await s3.send(
       new DeleteObjectCommand({
         Bucket: this.bucketName,
         Key: key

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { ValidationError } from "../errors/ValidationError";
-import { ImageDAO } from "../dao/ImageDAO";
+import type { IImageDAO } from "../dao/interfaces";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
@@ -13,8 +13,8 @@ export const IMAGE_TYPES = {
 export const TEMP_IMAGE_PREFIX = "temp/profile-images/";
 
 export class ImageService {
-  private readonly imageDao: ImageDAO;
-  constructor(imageDao: ImageDAO) {
+  private readonly imageDao: IImageDAO;
+  constructor(imageDao: IImageDAO) {
     this.imageDao = imageDao;
   }
 

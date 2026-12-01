@@ -1,13 +1,20 @@
 import { userEntitySchema } from "../db/schemas/user";
 import { dynamo } from "../db/client";
-import { BatchGetCommand, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import {
+  BatchGetCommand,
+  GetCommand,
+  PutCommand,
+  type BatchGetCommandInput
+} from "@aws-sdk/lib-dynamodb";
 import { User } from "../models/user";
 import { Keys, PartitionKeyPrefix } from "../db/keys";
 import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
 import { ConflictError } from "../errors/ConflictError";
 import { Variables } from "../utils/variables";
+import { retryUnprocessed } from "./batchRetry";
+import type { IUserDAO, UserSummary } from "./interfaces";
 
-export class UserDAO {
+export class UserDAO implements IUserDAO {
   private readonly tableArn: string;
 
   constructor() {
@@ -94,28 +101,46 @@ export class UserDAO {
     }
 
     const uniqueAliases = [...new Set(aliases)];
+    const keys = uniqueAliases.map((alias) => Keys.user(alias));
+    const items: Record<string, unknown>[] = [];
 
-    const result = await dynamo.send(
-      new BatchGetCommand({
-        RequestItems: {
-          [this.tableArn]: {
-            Keys: [uniqueAliases.map((alias) => Keys.user(alias))]
-          }
+    for (let i = 0; i < keys.length; i += 100) {
+      const requestItems: NonNullable<BatchGetCommandInput["RequestItems"]> = {
+        [this.tableArn]: {
+          Keys: keys.slice(i, i + 100)
         }
-      })
-    );
+      };
 
-    const items = result.Responses?.[this.tableArn] ?? [];
+      await retryUnprocessed(
+        requestItems,
+        async (request) => {
+          const response = await dynamo.send(new BatchGetCommand({ RequestItems: request }));
+          items.push(...(response.Responses?.[this.tableArn] ?? []));
+          return response;
+        },
+        (response) => {
+          const unprocessedKeys = response.UnprocessedKeys?.[this.tableArn]?.Keys;
+          return unprocessedKeys?.length ? response.UnprocessedKeys : undefined;
+        },
+        "DynamoDB BatchGet"
+      );
+    }
 
-    return items.map((item) => {
+    const usersByAlias = new Map<string, UserSummary>();
+    for (const item of items) {
       const entity = userEntitySchema.parse(item);
-
-      return {
-        alias: entity.PK.slice(PartitionKeyPrefix.length),
+      const alias = entity.PK.slice(PartitionKeyPrefix.length);
+      usersByAlias.set(alias, {
+        alias,
         firstName: entity.firstName,
         lastName: entity.lastName,
         imageKey: entity.imageKey
-      };
+      });
+    }
+
+    return uniqueAliases.flatMap((alias) => {
+      const user = usersByAlias.get(alias);
+      return user ? [user] : [];
     });
   }
 }
