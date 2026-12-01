@@ -3,6 +3,7 @@ import { userEntitySchema } from "../db/schemas/user";
 import { dynamo } from "../db/client";
 import { GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { User, UserCredentials } from "../models/user";
+import { Keys } from "../db/keys";
 
 export class UserDAO {
   private readonly tableArn: string;
@@ -21,8 +22,7 @@ export class UserDAO {
   }): Promise<User> {
     const { alias, firstName, lastName, passwordHash, imageKey } = user;
     const entity = userEntitySchema.parse({
-      PK: `USER#${alias}`,
-      SK: "PROFILE",
+      ...Keys.user(alias),
       firstName: firstName,
       lastName: lastName,
       passwordHash,
@@ -50,8 +50,7 @@ export class UserDAO {
       new GetCommand({
         TableName: this.tableArn,
         Key: {
-          PK: `USER#${alias}`,
-          SK: `PROFILE`
+          ...Keys.user(alias)
         }
       })
     );
@@ -75,8 +74,7 @@ export class UserDAO {
       new GetCommand({
         TableName: this.tableArn,
         Key: {
-          PK: `USER#${alias}`,
-          SK: `PROFILE`
+          ...Keys.user(alias)
         }
       })
     );
