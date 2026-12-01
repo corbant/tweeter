@@ -1,7 +1,12 @@
 import { FakeData, Status } from "tweeter-shared";
 import { StatusData } from "tweeter-shared/dist/model/api/statuses";
+import { StatusDAO } from "../dao/StatusDAO";
 
 class StatusService {
+  private dao: StatusDAO;
+  constructor(dao: StatusDAO) {
+    this.dao = dao;
+  }
   public async getFeed(
     userAlias: string,
     limit: number,
@@ -17,8 +22,11 @@ class StatusService {
     return this.getFakeData(userAlias, limit, cursor);
   }
   public async postStatus(userAlias: string, content: string): Promise<void> {
-    const user = FakeData.instance.findUserByAlias(userAlias);
-    FakeData.instance.fakeStatuses.push(new Status(content, user!, Date.now()));
+    await this.dao.createStatus({
+      alias: userAlias,
+      content,
+      timestamp: Date.now()
+    });
   }
 
   private async getFakeData(

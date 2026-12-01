@@ -1,4 +1,3 @@
-import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { userEntitySchema } from "../db/schemas/user";
 import { dynamo } from "../db/client";
 import { GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
@@ -7,10 +6,9 @@ import { Keys } from "../db/keys";
 
 export class UserDAO {
   private readonly tableArn: string;
-  private readonly client: DynamoDBClient;
+
   constructor(tableArn: string) {
     this.tableArn = tableArn;
-    this.client = new DynamoDBClient();
   }
 
   public async createUser(user: {

@@ -4,7 +4,7 @@ export const Keys = {
     SK: "PROFILE"
   }),
 
-  status: (alias: string, timestamp: string) => ({
+  status: (alias: string, timestamp: number) => ({
     PK: `USER#${alias}`,
     SK: `STATUS#${timestamp}`
   }),
@@ -19,7 +19,7 @@ export const Keys = {
     SK: `FOLLOWER#${follower}`
   }),
 
-  feed: (owner: string, timestamp: string, author: string) => ({
+  feed: (owner: string, timestamp: number, author: string) => ({
     PK: `USER#${owner}`,
     SK: `FEED#${timestamp}#${author}`
   })

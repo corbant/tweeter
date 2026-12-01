@@ -12,15 +12,4 @@ export const userEntitySchema = z.object({
   followeeCount: z.uint32()
 });
 
-const userEntityToDTOSchema = z.pipe(
-  userEntitySchema,
-  z.transform((entity) => {
-    return {
-      firstName: entity.firstName,
-      lastName: entity.lastName,
-      imageUrl: entity.imageKey
-    };
-  })
-);
-
 export type UserEntity = z.infer<typeof userEntitySchema>;
