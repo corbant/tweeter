@@ -15,9 +15,8 @@ const Register = () => {
   const [lastName, setLastName] = useState("");
   const [alias, setAlias] = useState("");
   const [password, setPassword] = useState("");
-  const [imageBytes, setImageBytes] = useState<Uint8Array>(new Uint8Array());
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState<string>("");
-  const [imageFileExtension, setImageFileExtension] = useState<string>("");
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -34,39 +33,31 @@ const Register = () => {
   const { displayErrorMessage } = useMessageActions();
 
   const checkSubmitButtonStatus = (): boolean => {
-    return !firstName || !lastName || !alias || !password || !imageUrl || !imageFileExtension;
+    return !firstName || !lastName || !alias || !password || !imageFile;
   };
 
   const registerOnEnter = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key == "Enter" && !checkSubmitButtonStatus()) {
-      presenter.doRegister(
-        firstName,
-        lastName,
-        alias,
-        password,
-        imageBytes,
-        imageFileExtension,
-        rememberMe
-      );
+    if (event.key === "Enter" && !checkSubmitButtonStatus() && imageFile) {
+      presenter.doRegister(firstName, lastName, alias, password, imageFile, rememberMe);
     }
   };
 
-  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
 
     if (!file) {
       setImageUrl("");
-      setImageBytes(new Uint8Array());
-      setImageFileExtension("");
+      setImageFile(null);
       return;
     }
     try {
-      const imageData = await presenter.processImageFile(file);
+      presenter.processImageFile(file);
 
       setImageUrl(URL.createObjectURL(file));
-      setImageBytes(imageData.bytes);
-      setImageFileExtension(imageData.fileExtension);
+      setImageFile(file);
     } catch (error) {
+      setImageUrl("");
+      setImageFile(null);
       displayErrorMessage(`Failed to process image because of exception: ${error}`);
     }
   };
@@ -123,6 +114,7 @@ const Register = () => {
             type="file"
             className="d-inline-block py-5 px-4 form-control bottom"
             id="imageFileInput"
+            accept="image/jpeg,image/png,image/webp"
             onKeyDown={registerOnEnter}
             onChange={handleFileChange}
           />
@@ -155,17 +147,11 @@ const Register = () => {
       setRememberMe={setRememberMe}
       submitButtonDisabled={checkSubmitButtonStatus}
       isLoading={isLoading}
-      submit={() =>
-        presenter.doRegister(
-          firstName,
-          lastName,
-          alias,
-          password,
-          imageBytes,
-          imageFileExtension,
-          rememberMe
-        )
-      }
+      submit={() => {
+        if (imageFile) {
+          presenter.doRegister(firstName, lastName, alias, password, imageFile, rememberMe);
+        }
+      }}
     />
   );
 };

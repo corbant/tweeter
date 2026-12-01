@@ -35,6 +35,9 @@ Copilot directly edited or created the following files during the session:
 - Updated [ImageDAO.ts](./tweeter-server/src/dao/ImageDAO.ts), [ImageService.ts](./tweeter-server/src/services/ImageService.ts), and [uploadImage.ts](./tweeter-server/src/handlers/images/uploadImage.ts) for default AWS region resolution, image-key extensions, and awaiting upload URL creation.
 - Updated [UserService.ts](./tweeter-server/src/services/UserService.ts) and its auth/profile handlers to provide the image service where required.
 - Updated [image.ts](./tweeter-server/src/utils/image.ts) and [variables.ts](./tweeter-server/src/utils/variables.ts) to build image URLs using the configured bucket name and `AWS_REGION`.
+- Updated [tweeter-server-stack.ts](./cdk/lib/tweeter-server-stack.ts) to allow public reads only for `profiles/*`, keep temporary uploads private, and allow pre-registration uploads without JWT authorization.
+- Updated [ServerFacade.ts](./tweeter-web/src/lib/ServerFacade.ts), frontend [UserService.ts](./tweeter-web/src/model/service/UserService.ts), [RegisterPresenter.ts](./tweeter-web/src/presenter/RegisterPresenter.ts), and [Register.tsx](./tweeter-web/src/components/authentication/register/Register.tsx) to upload images to S3 using a presigned POST before registration.
+- Updated [ServerFacade.integration.test.ts](./tweeter-web/test/lib/ServerFacade.integration.test.ts) and created [ServerFacade.uploadImage.test.ts](./tweeter-web/test/lib/ServerFacade.uploadImage.test.ts) for the upload-before-registration flow.
 
 Several edits were later changed or reversed by the student or corrected based on later requirements.
 
@@ -61,6 +64,7 @@ Copilot provided the following guidance but did not necessarily edit the corresp
 - Reviewed recent authorizer changes and identified that unexpected token-verification errors were being converted into unauthorized responses.
 - Discussed S3 permissions and Lambda environment configuration, including the distinction between Lambda IAM permissions and browser access to objects in a private bucket.
 - Discussed dependency injection for image handling and the AWS SDK's default region provider.
+- Discussed public profile-image access versus private temporary uploads, including bucket policy scope and browser upload CORS.
 
 ## Human Contributions
 
@@ -81,7 +85,7 @@ At different points, Copilot ran or discussed:
 - CDK build and synthesis.
 - Jest integration tests.
 - AWS CDK and API Gateway CLI operations.
-- Server TypeScript check, CDK build, and CDK synthesis for the image-upload integration; these checks passed at the time they were run.
+- Frontend production build, focused image-upload test, server TypeScript check, CDK build, and CDK synthesis for the image-upload integration; these checks passed at the time they were run. The synthesized bucket policy limits public reads to `profiles/*`.
 
 Verification is not a guarantee that every change listed above remains in the final project because the student changed the code throughout the milestone.
 

@@ -20,6 +20,9 @@ class UserService {
   ): Promise<UserProfile> {
     return await this.facade.register(alias, firstName, lastName, password, imageKey);
   }
+  public async uploadImage(file: File): Promise<string> {
+    return await this.facade.uploadImage(file);
+  }
   public async logout(): Promise<void> {
     return await this.facade.logout();
   }

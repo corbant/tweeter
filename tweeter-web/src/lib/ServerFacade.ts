@@ -2,6 +2,8 @@ import {
   AuthResponse,
   CreateStatusRequest,
   FollowListResponse,
+  ImageUploadRequest,
+  ImageUploadResponse,
   IsFollowingResponse,
   LoginRequest,
   RegisterRequest,
@@ -9,7 +11,8 @@ import {
   StatusListResponse,
   UserProfile,
   UserProfileResponse,
-  UserSummary
+  UserSummary,
+  imageUploadRequestSchema
 } from "tweeter-shared";
 import { ClientCommunicator } from "./ClientCommunicator";
 import { AuthStorage } from "./AuthStorage";
@@ -191,7 +194,7 @@ export class ServerFacade {
       url,
       "POST"
     );
-    AuthStorage.setToken(response.authToken.token);
+    AuthStorage.setToken(response.authToken);
     const user = UserProfile.fromJSON(response.user)!;
     return user;
   }
@@ -215,9 +218,42 @@ export class ServerFacade {
       url,
       "POST"
     );
-    AuthStorage.setToken(response.authToken.token);
+    AuthStorage.setToken(response.authToken);
     const user = UserProfile.fromJSON(response.user)!;
     return user;
+  }
+
+  public async uploadImage(file: File): Promise<string> {
+    const request = imageUploadRequestSchema.safeParse({
+      contentType: file.type,
+      fileSize: file.size
+    });
+
+    if (!request.success) {
+      throw new Error("Choose a supported image under 5 MB");
+    }
+
+    const upload = await this.clientCommunicator.doRequest<
+      ImageUploadRequest,
+      ImageUploadResponse
+    >(request.data, "/images/upload", "POST");
+
+    const formData = new FormData();
+    for (const [name, value] of Object.entries(upload.fields)) {
+      formData.append(name, value);
+    }
+    formData.append("file", file);
+
+    const response = await fetch(upload.uploadUrl, {
+      method: "POST",
+      body: formData
+    });
+
+    if (!response.ok) {
+      throw new Error(`Image upload failed with status ${response.status}`);
+    }
+
+    return upload.imageKey;
   }
 
   public async logout(): Promise<void> {

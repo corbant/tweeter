@@ -1,4 +1,3 @@
-import { Buffer } from "buffer";
 import { UserProfile } from "tweeter-shared";
 import UserService from "../model/service/UserService";
 import { LoadingView, Presenter } from "./Presenter";
@@ -16,22 +15,15 @@ export class RegisterPresenter extends Presenter<RegisterView> {
     this.userService = new UserService(facade);
   }
 
-  public async processImageFile(file: File): Promise<{
-    bytes: Uint8Array;
-    fileExtension: string;
-  }> {
-    const fileExtension = file.name.split(".").pop();
-
-    if (!fileExtension) {
-      throw new Error("The selected image has no file extension");
+  public processImageFile(file: File): void {
+    const supportedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!supportedTypes.includes(file.type)) {
+      throw new Error("Choose a JPEG, PNG, or WebP image");
     }
 
-    const bytes = new Uint8Array(await file.arrayBuffer());
-
-    return {
-      bytes,
-      fileExtension
-    };
+    if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
+      throw new Error("Image must be no larger than 5 MB");
+    }
   }
 
   public async doRegister(
@@ -39,8 +31,7 @@ export class RegisterPresenter extends Presenter<RegisterView> {
     lastName: string,
     alias: string,
     password: string,
-    imageBytes: Uint8Array,
-    imageFileExtension: string,
+    imageFile: File,
     rememberMe: boolean
   ) {
     try {
@@ -51,8 +42,7 @@ export class RegisterPresenter extends Presenter<RegisterView> {
         lastName,
         alias,
         password,
-        imageBytes,
-        imageFileExtension
+        imageFile
       );
 
       this.view.registerSuccess(user, rememberMe);
@@ -68,15 +58,9 @@ export class RegisterPresenter extends Presenter<RegisterView> {
     lastName: string,
     alias: string,
     password: string,
-    userImageBytes: Uint8Array,
-    imageFileExtension: string
+    imageFile: File
   ): Promise<UserProfile> {
-    // Not neded now, but will be needed when you make the request to the server in milestone 3
-    const imageStringBase64: string = Buffer.from(userImageBytes).toString("base64");
-
-    const imageKey = "test"; // TODO: change this when we add uploading logic
-
-    // TODO: Replace with the result of calling the server
+    const imageKey = await this.userService.uploadImage(imageFile);
     const user = await this.userService.register(firstName, lastName, alias, password, imageKey);
 
     if (user === null) {

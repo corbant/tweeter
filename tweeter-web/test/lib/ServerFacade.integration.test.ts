@@ -15,12 +15,15 @@ describe("ServerFacade Integration", () => {
 
   it("registers a new user", async () => {
     const uniqueAlias = `@integration${Date.now()}`;
+    const imageKey = await serverFacade.uploadImage(
+      new File(["test image"], "profile.png", { type: "image/png" })
+    );
     const response = await serverFacade.register(
       uniqueAlias,
       "Integration",
       "User",
       "testPassword",
-      "test-image-key"
+      imageKey
     );
 
     expect(response).toBeDefined();

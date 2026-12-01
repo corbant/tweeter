@@ -5,6 +5,7 @@ import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import { Architecture, Runtime } from "aws-cdk-lib/aws-lambda";
 import * as apigateway from "aws-cdk-lib/aws-apigatewayv2";
 import * as s3 from "aws-cdk-lib/aws-s3";
+import * as iam from "aws-cdk-lib/aws-iam";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import {
   HttpLambdaAuthorizer,
@@ -37,7 +38,12 @@ export class TweeterServerStack extends cdk.Stack {
     });
 
     const imageBucket = new s3.Bucket(this, "ImageBucket", {
-      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+      blockPublicAccess: new s3.BlockPublicAccess({
+        blockPublicAcls: true,
+        ignorePublicAcls: true,
+        blockPublicPolicy: false,
+        restrictPublicBuckets: false
+      }),
       encryption: s3.BucketEncryption.S3_MANAGED,
       enforceSSL: true,
 
@@ -57,6 +63,14 @@ export class TweeterServerStack extends cdk.Stack {
         }
       ]
     });
+
+    imageBucket.addToResourcePolicy(
+      new iam.PolicyStatement({
+        actions: ["s3:GetObject"],
+        resources: [imageBucket.arnForObjects("profiles/*")],
+        principals: [new iam.AnyPrincipal()]
+      })
+    );
 
     const projectRoot = props?.projectRoot;
     const imageEnvironment = {
@@ -359,7 +373,8 @@ export class TweeterServerStack extends cdk.Stack {
     const uploadImageRoute = httpApi.addRoutes({
       path: "/images/upload",
       methods: [apigateway.HttpMethod.POST],
-      integration: new HttpLambdaIntegration("UploadImageLambdaIntegration", uploadImageLambda)
+      integration: new HttpLambdaIntegration("UploadImageLambdaIntegration", uploadImageLambda),
+      authorizer: noAuthorizer
     });
   }
 }
