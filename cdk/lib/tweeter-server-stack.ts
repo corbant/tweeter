@@ -110,6 +110,10 @@ export class TweeterServerStack extends cdk.Stack {
     const imageEnvironment = {
       IMAGE_BUCKET_NAME: imageBucket.bucketName
     };
+    const defaultLambdaConfig = {
+      memorySize: 256,
+      timeout: Duration.seconds(30)
+    };
 
     const getProfileLambda = new NodejsFunction(this, "ProfileLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -117,6 +121,7 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
       environment: {
         TABLE_ARN: table.tableArn,
         ...imageEnvironment
@@ -131,6 +136,7 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
       environment: {
         TABLE_ARN: table.tableArn,
         ...imageEnvironment
@@ -145,6 +151,7 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
       environment: {
         TABLE_ARN: table.tableArn,
         ...imageEnvironment
@@ -162,6 +169,7 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
       environment: {
         TABLE_ARN: table.tableArn
       }
@@ -175,6 +183,7 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
       environment: {
         TABLE_ARN: table.tableArn
       }
@@ -189,6 +198,7 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
       environment: {
         TABLE_ARN: table.tableArn
       }
@@ -203,6 +213,7 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
       environment: {
         TABLE_ARN: table.tableArn,
         ...imageEnvironment
@@ -217,6 +228,7 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
       environment: {
         TABLE_ARN: table.tableArn,
         ...imageEnvironment
@@ -231,6 +243,7 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
       environment: {
         TABLE_ARN: table.tableArn
       }
@@ -244,6 +257,8 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
+      memorySize: 512,
       environment: {
         TABLE_ARN: table.tableArn,
         ...imageEnvironment,
@@ -260,6 +275,8 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
+      memorySize: 128,
       environment: {
         TABLE_ARN: table.tableArn,
         ...imageEnvironment
@@ -272,6 +289,8 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
+      memorySize: 512,
       environment: {
         TABLE_ARN: table.tableArn,
         ...imageEnvironment,
@@ -290,6 +309,7 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
       environment: imageEnvironment
     });
 
@@ -301,6 +321,8 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
+      memorySize: 512,
       environment: {
         TABLE_ARN: table.tableArn
       }
@@ -335,6 +357,9 @@ export class TweeterServerStack extends cdk.Stack {
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
+      memorySize: 256,
+      timeout: Duration.seconds(10),
       environment: jwtEnvironment
     });
     grantJwtSecretAccess(authorizerLambda);
