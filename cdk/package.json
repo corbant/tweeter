@@ -7,6 +7,7 @@
     "watch": "tsc -w",
     "test": "jest",
     "seed:statuses": "tsx ../tweeter-server/src/scripts/seedStatuses.ts",
+    "seed:high-follower": "tsx ../tweeter-server/src/scripts/seedHighFollower.ts",
     "cdk": "cdk"
   },
   "dependencies": {
