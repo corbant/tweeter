@@ -5,14 +5,14 @@ const MAX_RETRY_DELAY_MS = 1000;
 export async function retryUnprocessed<TRequest, TResponse>(
   initialRequest: TRequest,
   send: (request: TRequest) => Promise<TResponse>,
-  getUnprocessed: (response: TResponse) => TRequest | undefined,
+  getUnprocessed: (response: TResponse, request: TRequest) => TRequest | undefined,
   operation: string
 ): Promise<void> {
   let request = initialRequest;
 
   for (let retry = 0; ; retry++) {
     const response = await send(request);
-    const unprocessed = getUnprocessed(response);
+    const unprocessed = getUnprocessed(response, request);
 
     if (unprocessed === undefined) {
       return;

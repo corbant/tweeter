@@ -8,6 +8,7 @@ import * as s3 from "aws-cdk-lib/aws-s3";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as sources from "aws-cdk-lib/aws-lambda-event-sources";
 import * as lambda from "aws-cdk-lib/aws-lambda";
+import * as sqs from "aws-cdk-lib/aws-sqs";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import {
   HttpLambdaAuthorizer,
@@ -315,22 +316,29 @@ export class TweeterServerStack extends cdk.Stack {
 
     imageBucket.grantPut(uploadImageLambda, "temp/profile-images/*");
 
-    const feedWriterLambda = new NodejsFunction(this, "FeedWriterLambda", {
+    const feedWriteQueue = new sqs.Queue(this, "FeedWriteQueue");
+
+    const dispatchFeedWritesLambda = new NodejsFunction(this, "DispatchFeedWritesLambda", {
       runtime: Runtime.NODEJS_LATEST,
-      entry: path.join(__dirname, "../../tweeter-server/src/handlers/statuses/feedWriter.ts"),
+      entry: path.join(
+        __dirname,
+        "../../tweeter-server/src/handlers/statuses/dispatchFeedWrites.ts"
+      ),
       handler: "handler",
       projectRoot,
       architecture: Architecture.ARM_64,
       ...defaultLambdaConfig,
       memorySize: 512,
       environment: {
-        TABLE_ARN: table.tableArn
+        TABLE_ARN: table.tableArn,
+        QUEUE_URL: feedWriteQueue.queueUrl
       }
     });
 
-    table.grantReadWriteData(feedWriterLambda);
+    table.grantReadData(dispatchFeedWritesLambda);
+    feedWriteQueue.grantSendMessages(dispatchFeedWritesLambda);
 
-    feedWriterLambda.addEventSource(
+    dispatchFeedWritesLambda.addEventSource(
       new sources.DynamoEventSource(table, {
         startingPosition: lambda.StartingPosition.LATEST,
         batchSize: 10,
