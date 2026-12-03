@@ -38,6 +38,9 @@ Copilot directly edited or created the following files during the session:
 - Updated [tweeter-server-stack.ts](./cdk/lib/tweeter-server-stack.ts) to allow public reads only for `profiles/*`, keep temporary uploads private, and allow pre-registration uploads without JWT authorization.
 - Updated [ServerFacade.ts](./tweeter-web/src/lib/ServerFacade.ts), frontend [UserService.ts](./tweeter-web/src/model/service/UserService.ts), [RegisterPresenter.ts](./tweeter-web/src/presenter/RegisterPresenter.ts), and [Register.tsx](./tweeter-web/src/components/authentication/register/Register.tsx) to upload images to S3 using a presigned POST before registration.
 - Updated [ServerFacade.integration.test.ts](./tweeter-web/test/lib/ServerFacade.integration.test.ts) and created [ServerFacade.uploadImage.test.ts](./tweeter-web/test/lib/ServerFacade.uploadImage.test.ts) for the upload-before-registration flow.
+- Created [seedHighFollower.ts](./tweeter-server/src/scripts/seedHighFollower.ts) and added the `seed:high-follower` command to [cdk/package.json](./cdk/package.json).
+- Updated [batchRetry.ts](./tweeter-server/src/dao/batchRetry.ts) so retry callbacks can inspect the request that produced a partial failure, and applied it to retry failed SQS send-batch entries in the feed dispatcher (now named [dispatchFeedWrites.ts](./tweeter-server/src/handlers/statuses/dispatchFeedWrites.ts)).
+- Updated [tweeter-server-stack.ts](./cdk/lib/tweeter-server-stack.ts) to configure the feed-write queue's dead-letter queue, visibility timeout, and worker concurrency cap.
 
 Several edits were later changed or reversed by the student or corrected based on later requirements.
 
@@ -65,6 +68,8 @@ Copilot provided the following guidance but did not necessarily edit the corresp
 - Discussed S3 permissions and Lambda environment configuration, including the distinction between Lambda IAM permissions and browser access to objects in a private bucket.
 - Discussed dependency injection for image handling and the AWS SDK's default region provider.
 - Discussed public profile-image access versus private temporary uploads, including bucket policy scope and browser upload CORS.
+- Discussed the status fan-out performance targets, DynamoDB capacity tradeoffs, fan-out-on-read, and the choice to use DynamoDB Streams with SQS for chunked feed writes.
+- Explained SQS batch sending, partial failures, retries, Powertools batch processing, and the distinction between Lambda concurrency limits and strict WCU rate limiting.
 
 ## Human Contributions
 
@@ -73,6 +78,7 @@ The student:
 - Made final implementation decisions.
 - Reviewed, applied, modified, or rejected AI-generated edits.
 - Selected API endpoints and deployment settings.
+- Integrated and revised the SQS feed dispatcher and worker wiring, and chose the pass-off concurrency settings.
 - Provided AWS credentials and deployment context.
 - Ran Vite builds, Jest tests, CDK commands, and API Gateway operations.
 - Made final changes to their code and tests.
@@ -86,6 +92,7 @@ At different points, Copilot ran or discussed:
 - Jest integration tests.
 - AWS CDK and API Gateway CLI operations.
 - Frontend production build, focused image-upload test, server TypeScript check, CDK build, and CDK synthesis for the image-upload integration; these checks passed at the time they were run. The synthesized bucket policy limits public reads to `profiles/*`.
+- Server TypeScript check, CDK build, and CDK synthesis after the SQS retry and queue configuration changes; these checks passed at the time they were run.
 
 Verification is not a guarantee that every change listed above remains in the final project because the student changed the code throughout the milestone.
 
