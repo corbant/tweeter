@@ -316,7 +316,17 @@ export class TweeterServerStack extends cdk.Stack {
 
     imageBucket.grantPut(uploadImageLambda, "temp/profile-images/*");
 
-    const feedWriteQueue = new sqs.Queue(this, "FeedWriteQueue");
+    const feedWriteDlq = new sqs.Queue(this, "FeedWriteDlq", {
+      retentionPeriod: Duration.days(14)
+    });
+
+    const feedWriteQueue = new sqs.Queue(this, "FeedWriteQueue", {
+      visibilityTimeout: Duration.seconds(180),
+      deadLetterQueue: {
+        queue: feedWriteDlq,
+        maxReceiveCount: 5
+      }
+    });
 
     const dispatchFeedWritesLambda = new NodejsFunction(this, "DispatchFeedWritesLambda", {
       runtime: Runtime.NODEJS_LATEST,
@@ -356,6 +366,30 @@ export class TweeterServerStack extends cdk.Stack {
             }
           })
         ]
+      })
+    );
+
+    const feedWriterLambda = new NodejsFunction(this, "FeedWriterLambda", {
+      runtime: Runtime.NODEJS_LATEST,
+      entry: path.join(__dirname, "../../tweeter-server/src/handlers/statuses/feedWriter.ts"),
+      handler: "handler",
+      projectRoot,
+      architecture: Architecture.ARM_64,
+      ...defaultLambdaConfig,
+      memorySize: 512,
+      environment: {
+        TABLE_ARN: table.tableArn
+      }
+    });
+
+    feedWriteQueue.grantConsumeMessages(feedWriterLambda);
+    table.grantWriteData(feedWriterLambda);
+
+    feedWriterLambda.addEventSource(
+      new sources.SqsEventSource(feedWriteQueue, {
+        batchSize: 3,
+        maxConcurrency: 2,
+        reportBatchItemFailures: true
       })
     );
 
