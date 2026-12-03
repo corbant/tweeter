@@ -376,7 +376,6 @@ export class TweeterServerStack extends cdk.Stack {
       projectRoot,
       architecture: Architecture.ARM_64,
       ...defaultLambdaConfig,
-      memorySize: 512,
       environment: {
         TABLE_ARN: table.tableArn
       }
@@ -387,7 +386,7 @@ export class TweeterServerStack extends cdk.Stack {
 
     feedWriterLambda.addEventSource(
       new sources.SqsEventSource(feedWriteQueue, {
-        batchSize: 3,
+        batchSize: 10,
         maxConcurrency: 2,
         reportBatchItemFailures: true
       })
@@ -409,7 +408,7 @@ export class TweeterServerStack extends cdk.Stack {
     const authorizer = new HttpLambdaAuthorizer("ApiAuthorizer", authorizerLambda, {
       responseTypes: [HttpLambdaResponseType.SIMPLE],
       identitySource: ["$request.header.Authorization"],
-      resultsCacheTtl: Duration.seconds(0)
+      resultsCacheTtl: Duration.minutes(5)
     });
 
     const noAuthorizer = new HttpNoneAuthorizer();

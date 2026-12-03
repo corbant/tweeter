@@ -1,4 +1,3 @@
-import { randomUUID } from "crypto";
 import bcrypt from "bcryptjs";
 import {
   BatchWriteCommand,
@@ -8,7 +7,6 @@ import {
 import { dynamo } from "../db/client";
 import { Keys } from "../db/keys";
 import { followeeEntitySchema, followerEntitySchema } from "../db/schemas/follow";
-import { userEntitySchema } from "../db/schemas/user";
 import { retryUnprocessed } from "../dao/batchRetry";
 import { UserDAO } from "../dao/UserDAO";
 import { Variables } from "../utils/variables";
@@ -50,31 +48,18 @@ const seedHighFollower = async () => {
     throw new Error("SEED_WRITE_RATE must be a positive number");
   }
 
-  const targetUser = await new UserDAO().getUser(targetAlias);
+  const userDao = new UserDAO();
+  const targetUser = await userDao.getUser(targetAlias);
   if (!targetUser) {
     throw new Error(`Follow target ${targetAlias} does not exist`);
   }
 
-  const runId = randomUUID().replace(/-/g, "");
-  const aliases = Array.from({ length: count }, (_, index) => `loadtest-${runId}-${index + 1}`);
+  const aliases = Array.from({ length: count }, (_, index) => `testuser${index + 1}`);
   if (aliases.includes(targetAlias)) {
     throw new Error("Generated test user aliases unexpectedly include the follow target");
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-  const profiles: WriteRequest[] = aliases.map((alias, index) => ({
-    PutRequest: {
-      Item: userEntitySchema.parse({
-        ...Keys.user(alias),
-        firstName: "Load",
-        lastName: `Test ${index + 1}`,
-        passwordHash,
-        imageKey: targetUser.imageKey,
-        followerCount: 0,
-        followeeCount: 1
-      })
-    }
-  }));
   const relationships: WriteRequest[] = aliases.flatMap((alias) => [
     {
       PutRequest: {
@@ -89,14 +74,37 @@ const seedHighFollower = async () => {
   ]);
 
   let lastBatchStartedAt = 0;
+  const waitForWriteRate = async (itemCount: number) => {
+    const minimumIntervalMs = (itemCount / writeRate) * 1000;
+    const elapsedMs = Date.now() - lastBatchStartedAt;
+    if (lastBatchStartedAt > 0 && elapsedMs < minimumIntervalMs) {
+      await sleep(minimumIntervalMs - elapsedMs);
+    }
+  };
+
+  const writeUsers = async () => {
+    for (let index = 0; index < aliases.length; index++) {
+      await waitForWriteRate(1);
+      await userDao.createUser({
+        firstName: "Test",
+        lastName: `User ${index + 1}`,
+        alias: aliases[index],
+        passwordHash,
+        imageKey: targetUser.imageKey
+      });
+      lastBatchStartedAt = Date.now();
+
+      const completed = index + 1;
+      if (completed % 1_000 === 0 || completed === aliases.length) {
+        console.log(`Test users: ${completed}/${aliases.length} created`);
+      }
+    }
+  };
+
   const writeBatches = async (items: WriteRequest[], operation: string) => {
     for (let index = 0; index < items.length; index += BATCH_SIZE) {
       const batch = items.slice(index, index + BATCH_SIZE);
-      const minimumIntervalMs = (batch.length / writeRate) * 1000;
-      const elapsedMs = Date.now() - lastBatchStartedAt;
-      if (lastBatchStartedAt > 0 && elapsedMs < minimumIntervalMs) {
-        await sleep(minimumIntervalMs - elapsedMs);
-      }
+      await waitForWriteRate(batch.length);
 
       const requestItems: NonNullable<BatchWriteCommandInput["RequestItems"]> = {
         [tableArn]: batch
@@ -120,9 +128,9 @@ const seedHighFollower = async () => {
   };
 
   console.log(
-    `Creating ${count} test users and following ${targetAlias} (run ${runId}, up to ${writeRate} writes/sec)`
+    `Creating ${count} test users and following ${targetAlias} (up to ${writeRate} writes/sec)`
   );
-  await writeBatches(profiles, "Test users");
+  await writeUsers();
   await writeBatches(relationships, "Follow relationships");
 
   await dynamo.send(
@@ -135,9 +143,7 @@ const seedHighFollower = async () => {
     })
   );
 
-  console.log(
-    `Created ${count} test users following ${targetAlias}. Generated aliases use loadtest-${runId}-<number>.`
-  );
+  console.log(`Created ${count} test users following ${targetAlias}: testuser1-testuser${count}`);
 };
 
 seedHighFollower().catch((error: unknown) => {
