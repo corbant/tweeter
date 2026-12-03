@@ -1,6 +1,7 @@
 import UserService from "../model/service/UserService";
 import { MessageView, Presenter } from "./Presenter";
 import { serverFacade, ServerFacade } from "../lib/ServerFacade";
+import { friendlyErrorMessage } from "../lib/friendlyErrorMessage";
 
 export interface AppNavbarView extends MessageView {
   logoutSuccess: () => void;
@@ -27,7 +28,9 @@ export class AppNavbarPresenter extends Presenter<AppNavbarView> {
       this.view.deleteMessage(loggingOutToastId);
       this.view.logoutSuccess();
     } catch (error) {
-      this.view.displayErrorMessage(`Failed to log user out because of exception: ${error}`);
+      this.view.displayErrorMessage(
+        friendlyErrorMessage(error, "We couldn't sign you out. Please try again.")
+      );
     }
   }
 

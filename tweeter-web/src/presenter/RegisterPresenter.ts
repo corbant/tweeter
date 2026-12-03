@@ -2,6 +2,7 @@ import { UserProfile } from "tweeter-shared";
 import UserService from "../model/service/UserService";
 import { LoadingView, Presenter } from "./Presenter";
 import { serverFacade, ServerFacade } from "../lib/ServerFacade";
+import { friendlyErrorMessage } from "../lib/friendlyErrorMessage";
 
 export interface RegisterView extends LoadingView {
   registerSuccess: (user: UserProfile, rememberMe: boolean) => void;
@@ -47,7 +48,12 @@ export class RegisterPresenter extends Presenter<RegisterView> {
 
       this.view.registerSuccess(user, rememberMe);
     } catch (error) {
-      this.view.displayErrorMessage(`Failed to register user because of exception: ${error}`);
+      this.view.displayErrorMessage(
+        friendlyErrorMessage(
+          error,
+          "We couldn't create your account. Check your details and try again."
+        )
+      );
     } finally {
       this.view.setLoading(false);
     }

@@ -7,7 +7,7 @@ describe("ClientCommunicator error responses", () => {
     AuthStorage.clearToken();
   });
 
-  it("uses the backend message field when a request fails", async () => {
+  it("preserves the backend error code, message, status, and issues", async () => {
     jest.spyOn(globalThis, "fetch").mockResolvedValue({
       ok: false,
       status: 400,
@@ -22,9 +22,13 @@ describe("ClientCommunicator error responses", () => {
 
     const communicator = new ClientCommunicator("https://api.example.com");
 
-    await expect(communicator.doRequest(undefined, "/test", "GET")).rejects.toThrow(
-      "The request is invalid"
-    );
+    await expect(communicator.doRequest(undefined, "/test", "GET")).rejects.toMatchObject({
+      name: "ApiError",
+      code: "INVALID_REQUEST",
+      message: "The request is invalid",
+      status: 400,
+      issues: [{ code: "invalid_type", message: "Expected string" }]
+    });
   });
 
   it("falls back to the HTTP status when the body isn't a canonical error response", async () => {

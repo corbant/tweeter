@@ -1,6 +1,7 @@
 import { type PostStatusView, PostStatusPresenter } from "../../src/presenter/PostStatusPresenter";
 import { anything, capture, instance, mock, spy, verify, when } from "@typestrong/ts-mockito";
 import StatusService from "../../src/model/service/StatusService";
+import { ApiError } from "../../src/lib/ApiError";
 
 describe("AppNavbarPresenter", () => {
   let mockPostStatusView: PostStatusView;
@@ -43,11 +44,11 @@ describe("AppNavbarPresenter", () => {
   });
 
   it("On status post failure, tells the view to clear the info message and display an error message but does not tell it to clear the post or display a status posted message", async () => {
-    let error = new Error("An error occured");
+    const error = new ApiError("CONFLICT", "Status already exists", 409);
     when(mockService.postStatus(anything())).thenThrow(error);
     await postStatusPresenter.submitPost(statusText);
 
-    verify(mockPostStatusView.displayErrorMessage(anything())).once();
+    verify(mockPostStatusView.displayErrorMessage("Status already exists")).once();
     verify(mockPostStatusView.postSuccess()).never();
   });
 });

@@ -1,5 +1,6 @@
 import { errorResponseSchema } from "tweeter-shared";
 import { AuthStorage } from "./AuthStorage";
+import { ApiError } from "./ApiError";
 
 export class ClientCommunicator {
   private SERVER_URL: string;
@@ -41,7 +42,7 @@ export class ClientCommunicator {
     const responseText = await resp.text();
 
     if (!resp.ok) {
-      throw new Error(this.getErrorMessage(responseText, resp.status, resp.statusText));
+      throw this.getError(responseText, resp.status, resp.statusText);
     }
 
     if (!responseText) {
@@ -51,14 +52,14 @@ export class ClientCommunicator {
     return JSON.parse(responseText) as RES;
   }
 
-  private getErrorMessage(responseText: string, status: number, statusText: string): string {
+  private getError(responseText: string, status: number, statusText: string): Error {
     const fallbackMessage = `Request failed with status ${status}${
       statusText ? ` ${statusText}` : ""
     }`;
     const trimmedResponseText = responseText.trim();
 
     if (!trimmedResponseText) {
-      return fallbackMessage;
+      return new Error(fallbackMessage);
     }
 
     let responseBody: unknown;
@@ -66,22 +67,18 @@ export class ClientCommunicator {
       responseBody = JSON.parse(responseText);
     } catch (error) {
       if (error instanceof SyntaxError) {
-        return trimmedResponseText;
+        return new Error(fallbackMessage);
       }
       throw error;
     }
 
-    if (typeof responseBody === "string" && responseBody.trim()) {
-      return responseBody;
-    }
-
     const parsedError = errorResponseSchema.safeParse(responseBody);
     if (parsedError.success) {
-      const errorMessage = parsedError.data.message;
-      return errorMessage.trim() ? errorMessage : fallbackMessage;
+      const { code, message, issues } = parsedError.data;
+      return new ApiError(code, message.trim() ? message : fallbackMessage, status, issues);
     }
 
-    return fallbackMessage;
+    return new Error(fallbackMessage);
   }
 
   private getUrl(endpoint: string): string {

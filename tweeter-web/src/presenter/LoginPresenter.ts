@@ -2,6 +2,7 @@ import { UserProfile } from "tweeter-shared";
 import UserService from "../model/service/UserService";
 import { LoadingView, Presenter } from "./Presenter";
 import { serverFacade, ServerFacade } from "../lib/ServerFacade";
+import { friendlyErrorMessage } from "../lib/friendlyErrorMessage";
 
 export interface LoginView extends LoadingView {
   loginSuccess(user: UserProfile, rememberMe: boolean): void;
@@ -23,7 +24,9 @@ export class LoginPresenter extends Presenter<LoginView> {
 
       this.view.loginSuccess(user, rememberMe);
     } catch (error) {
-      this.view.displayErrorMessage(`Failed to log user in because of exception: ${error}`);
+      this.view.displayErrorMessage(
+        friendlyErrorMessage(error, "We couldn't sign you in. Check your details and try again.")
+      );
     } finally {
       this.view.setLoading(false);
     }

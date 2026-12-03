@@ -2,6 +2,7 @@ import { UserProfile } from "tweeter-shared";
 import { Presenter, View } from "./Presenter";
 import UserService from "../model/service/UserService";
 import { serverFacade, ServerFacade } from "../lib/ServerFacade";
+import { friendlyErrorMessage } from "../lib/friendlyErrorMessage";
 
 export interface PagedView<T> extends View {
   addItems: (items: T[]) => void;
@@ -34,7 +35,10 @@ export abstract class PagedPresenter<T, U> extends Presenter<PagedView<T>> {
       this.view.addItems(items);
     } catch (error) {
       this.view.displayErrorMessage(
-        `Failed to load ${this.itemDescription} items because of exception: ${error}`
+        friendlyErrorMessage(
+          error,
+          `We couldn't load ${this.itemDescription} right now. Please try again.`
+        )
       );
     }
   }

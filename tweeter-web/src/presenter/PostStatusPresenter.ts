@@ -1,6 +1,7 @@
 import StatusService from "../model/service/StatusService";
 import { LoadingView, MessageView, Presenter, View } from "./Presenter";
 import { serverFacade, ServerFacade } from "../lib/ServerFacade";
+import { friendlyErrorMessage } from "../lib/friendlyErrorMessage";
 
 export interface PostStatusView extends MessageView, LoadingView {
   postSuccess: () => void;
@@ -30,7 +31,9 @@ export class PostStatusPresenter extends Presenter<PostStatusView> {
       this.view.postSuccess();
       this.view.displayInfoMessage("Status posted!", 2000);
     } catch (error) {
-      this.view.displayErrorMessage(`Failed to post the status because of exception: ${error}`);
+      this.view.displayErrorMessage(
+        friendlyErrorMessage(error, "We couldn't post your status. Please try again.")
+      );
     } finally {
       this.view.deleteMessage(postingStatusToastId);
       this.view.setLoading(false);

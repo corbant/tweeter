@@ -10,6 +10,7 @@ import { useUserInfoActions } from "../../userInfo/UserInfoHooks";
 import { RegisterPresenter, RegisterView } from "../../../presenter/RegisterPresenter";
 import { usePresenter } from "../../../presenter";
 import { formatAlias } from "../../../lib/alias";
+import { friendlyErrorMessage } from "../../../lib/friendlyErrorMessage";
 
 const Register = () => {
   const [firstName, setFirstName] = useState("");
@@ -59,7 +60,12 @@ const Register = () => {
     } catch (error) {
       setImageUrl("");
       setImageFile(null);
-      displayErrorMessage(`Failed to process image because of exception: ${error}`);
+      displayErrorMessage(
+        friendlyErrorMessage(
+          error,
+          "This image couldn't be used. Choose a JPEG, PNG, or WebP image under 5 MB."
+        )
+      );
     }
   };
 

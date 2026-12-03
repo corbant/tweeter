@@ -3,6 +3,7 @@ import { LoadingView, MessageView, Presenter } from "./Presenter";
 import { serverFacade, ServerFacade } from "../lib/ServerFacade";
 import UserService from "../model/service/UserService";
 import { UserSummary } from "tweeter-shared";
+import { friendlyErrorMessage } from "../lib/friendlyErrorMessage";
 
 export interface UserInfoView extends MessageView, LoadingView {
   setIsFollower: (value: boolean) => void;
@@ -29,7 +30,9 @@ export class UserInfoPresenter extends Presenter<UserInfoView> {
 
       await this.setIsFollowerStatus(currentUserAlias, displayedUserAlias);
     } catch (error) {
-      this.view.displayErrorMessage(`Failed to set displayed user because of exception: ${error}`);
+      this.view.displayErrorMessage(
+        friendlyErrorMessage(error, "We couldn't load this profile right now. Please try again.")
+      );
     }
   }
 
@@ -70,7 +73,7 @@ export class UserInfoPresenter extends Presenter<UserInfoView> {
       }
     } catch (error) {
       this.view.displayErrorMessage(
-        `Failed to determine follower status because of exception: ${error}`
+        friendlyErrorMessage(error, "We couldn't check the follow status. Please try again.")
       );
     }
   }
@@ -113,7 +116,10 @@ export class UserInfoPresenter extends Presenter<UserInfoView> {
       this.view.setFolloweeCount(followeeCount);
     } catch (error) {
       this.view.displayErrorMessage(
-        `Failed to ${isFollowing ? "follow" : "unfollow"} user because of exception: ${error}`
+        friendlyErrorMessage(
+          error,
+          `We couldn't ${isFollowing ? "follow" : "unfollow"} ${user.name}. Please try again.`
+        )
       );
     } finally {
       this.view.deleteMessage(followStatusToast);
